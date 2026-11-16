@@ -374,13 +374,21 @@ Ningún error bloqueante conocido en la versión actual.
   * Al alcanzarse la victoria o la derrota se pausa la simulación (`Time.timeScale = 0f`) y se bloquean los clics sobre las casillas del mapa, restableciendo la escala de tiempo de forma segura al reiniciar la escena.
 
   ### 2026-11-16
-  
+
 * **Qué se ha hecho:**
   * Reconstrucción de `MainCanvas` tras una eliminación accidental en la escena y conversión a Prefab de respaldo en `Assets/_Project/Prefabs/UI/MainCanvas.prefab` para evitar futuras pérdidas de configuración.
   * Creación de los paneles contenedores `Panel_LeftHUD` y `Panel_RightHUD` con estilo oscuro tipo cartel para mejorar el contraste y legibilidad de los contadores de vida, oro y oleadas sobre el terreno.
   * Actualización integral de las secciones técnicas y de diseño del GDD (secciones 7, 8, 9, 10, 12 y 15) reflejando la arquitectura actual del proyecto.
-* **Problemas surgidos:** Eliminación accidental del `MainCanvas` durante ajustes de escena, solucionado estandarizando su guardado como Prefab.
-* **Decisiones de diseño:** Se añaden fondos tipo estandarte/cartel bajo los textos del HUD superior para garantizar su lectura independientemente del color del terreno subyacente.
+  * Corrección de capas de renderizado (`Order in Layer`) y coordenada `Z = 0` entre Tilemaps y enemigos para evitar que las tropas queden ocultas bajo el terreno o el camino.
+  * Refactorización de `WaveManager.cs` incorporando la estructura serializable `EnemyGroup` para permitir oleadas mixtas deterministas con distintos tipos de enemigos, cadencias y pausas internas entre grupos.
+  * Creación de las variantes de enemigos `Enemy_Human_Fast` (explorador rápido de baja salud) y `Enemy_Human_Tank` (caballero blindado lento de alta resistencia y recompensa).
+  * Modificación de `WaveManager.cs` para ejecutar los grupos de enemigos (`EnemyGroup`) mediante corrutinas concurrentes sincronizadas con contador de rutinas activas (`activeSpawnRoutines`), permitiendo intercalar distintos tipos de enemigos simultáneamente en una misma oleada.
+* **Problemas surgidos:**
+* Eliminación accidental del `MainCanvas` durante ajustes de escena, solucionado estandarizando su guardado como Prefab.
+* Las tropas quedaban renderizadas por debajo del Tilemap del suelo y del camino tras reorganizar el mapa; se solucionó ordenando los `Order in Layer` de los renderizadores y forzando `Z = 0` en el punto de aparición.
+* **Decisiones de diseño:**
+* Se añaden fondos tipo estandarte/cartel bajo los textos del HUD superior para garantizar su lectura independientemente del color del terreno subyacente.
+* Se adopta un sistema de oleadas mixtas 100% prefijadas y deterministas (en lugar de aleatorias) para permitir al jugador aprender los patrones de ataque y planificar sus defensas de forma estratégica.
 
 ### AAAA-MM-DD
 
