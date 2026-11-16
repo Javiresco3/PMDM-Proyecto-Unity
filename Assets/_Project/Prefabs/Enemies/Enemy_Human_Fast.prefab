@@ -501,7 +501,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f3a8483b51f8094f842e3654b489b13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHealth: 3
+  maxHealth: 5
   goldReward: 8
 --- !u!58 &1985372673273483756
 CircleCollider2D:

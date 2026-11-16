@@ -258,6 +258,8 @@ Cámara ortográfica fija encuadrando la totalidad del sendero, los pedestales d
 | `TowerSlot.cs` | Control interactivo de casillas construibles mediante eventos de ratón, bloqueo de ocupación y retroalimentación visual de coste. |
 | `GameManager.cs` | Singleton de flujo de partida (`Playing`, `Victory`, `Defeat`), suscripción a condiciones de victoria/derrota, pausa y reinicio de escena. |
 | `GameEndUI.cs` | Activación reactiva de los paneles de Victoria y Derrota y vinculación limpia de botones de reinicio. |
+| `TowerSelectorUI.cs` | Gestión reactiva de la barra inferior de selección de torres, actualización de etiquetas de coste y resaltado visual del botón activo. |
+| `FreeBuildController.cs` | Controlador de colocación libre en el terreno mediante validación física sin asignación de memoria (`OverlapCircle`) e indicador visual bajo el cursor. |
 
 ### Modificaciones y adaptaciones
 
@@ -383,12 +385,21 @@ Ningún error bloqueante conocido en la versión actual.
   * Refactorización de `WaveManager.cs` incorporando la estructura serializable `EnemyGroup` para permitir oleadas mixtas deterministas con distintos tipos de enemigos, cadencias y pausas internas entre grupos.
   * Creación de las variantes de enemigos `Enemy_Human_Fast` (explorador rápido de baja salud) y `Enemy_Human_Tank` (caballero blindado lento de alta resistencia y recompensa).
   * Modificación de `WaveManager.cs` para ejecutar los grupos de enemigos (`EnemyGroup`) mediante corrutinas concurrentes sincronizadas con contador de rutinas activas (`activeSpawnRoutines`), permitiendo intercalar distintos tipos de enemigos simultáneamente en una misma oleada.
+  * Ampliación de `BuildManager.cs` para soportar un catálogo serializado de torres (`availableTowers`), selección por índice (`SelectTowerByIndex`) y notificación mediante el evento `OnSelectedTowerChanged`.
+  * Implementación de `TowerSelectorUI.cs` para gestionar de forma reactiva la barra inferior de selección de esbirros en `MainCanvas`, actualizando costes y resaltado visual sin consultas en `Update`.
+  * Creación de dos nuevas variantes de torres y proyectiles en `Assets/_Project/Prefabs/Combat/`: `Tower_Fast` (largo alcance y alta cadencia) y `Tower_Heavy` (alto daño de impacto contra blindados).
+  * Ajuste de recorte y pivote de sprites compuestos en el Sprite Editor (gólem pesado y lobo rápido) para corregir cortes laterales y descentrados.
+  * Implementación de `FreeBuildController.cs` y ampliación de `BuildManager.cs` (`BuildTowerAtPosition`) para permitir la colocación libre de torres en cualquier zona válida del terreno mediante validación física (`Physics2D.OverlapCircle`) sobre capas bloqueadas (`BlockedZone` y `Towers`).
+  * Incorporación de indicador visual dinámico bajo el cursor que muestra en tiempo real si la posición y el saldo permiten invocar la torre.
 * **Problemas surgidos:**
 * Eliminación accidental del `MainCanvas` durante ajustes de escena, solucionado estandarizando su guardado como Prefab.
 * Las tropas quedaban renderizadas por debajo del Tilemap del suelo y del camino tras reorganizar el mapa; se solucionó ordenando los `Order in Layer` de los renderizadores y forzando `Z = 0` en el punto de aparición.
+* Los sprites de mayor tamaño (`32x32` o `48x32`) aparecían cortados o descentrados al haberse recortado en cuadrícula fija de `16x16`; se resolvió ajustando sus rectángulos y pivotes en el Sprite Editor.
 * **Decisiones de diseño:**
 * Se añaden fondos tipo estandarte/cartel bajo los textos del HUD superior para garantizar su lectura independientemente del color del terreno subyacente.
 * Se adopta un sistema de oleadas mixtas 100% prefijadas y deterministas (en lugar de aleatorias) para permitir al jugador aprender los patrones de ataque y planificar sus defensas de forma estratégica.
+* Se establece un triángulo táctico entre defensas (equilibrada, rápida de largo alcance y pesada de alto daño) para responder a los tres arquetipos de enemigos en las oleadas mixtas.
+* Se sustituyen los pedestales fijos (`TowerSlot`) por construcción libre en todo el terreno adyacente al camino (estilo *Bloons TD*), aumentando la libertad táctica y la agilidad de colocación.
 
 ### AAAA-MM-DD
 

@@ -17,10 +17,14 @@ public class BuildManager : MonoBehaviour
         public int Cost => cost;
     }
 
-    [Header("Torre Seleccionada")]
-    [SerializeField] private TowerBlueprint selectedTower;
+    [Header("Catálogo de Torres")]
+    [SerializeField] private TowerBlueprint[] availableTowers;
+    [SerializeField] private Transform towersContainer;
+
+    private int selectedTowerIndex = 0;
 
     public event Action<Tower, TowerSlot> OnTowerBuilt;
+    public event Action<int> OnSelectedTowerChanged;
 
     private void Awake()
     {
@@ -33,6 +37,14 @@ public class BuildManager : MonoBehaviour
         Instance = this;
     }
 
+    private void Start()
+    {
+        if (availableTowers != null && availableTowers.Length > 0)
+        {
+            SelectTowerByIndex(0);
+        }
+    }
+
     private void OnDestroy()
     {
         if (Instance == this)
@@ -41,7 +53,27 @@ public class BuildManager : MonoBehaviour
         }
     }
 
-    public bool CanBuild => selectedTower != null && selectedTower.TowerPrefab != null;
+    public TowerBlueprint SelectedTower
+    {
+        get
+        {
+            if (availableTowers == null || selectedTowerIndex < 0 || selectedTowerIndex >= availableTowers.Length)
+            {
+                return null;
+            }
+
+            return availableTowers[selectedTowerIndex];
+        }
+    }
+
+    public bool CanBuild
+    {
+        get
+        {
+            TowerBlueprint current = SelectedTower;
+            return current != null && current.TowerPrefab != null;
+        }
+    }
 
     public bool HasEnoughGold()
     {
@@ -50,12 +82,18 @@ public class BuildManager : MonoBehaviour
             return false;
         }
 
-        return EconomyManager.Instance.CanAfford(selectedTower.Cost);
+        return EconomyManager.Instance.CanAfford(SelectedTower.Cost);
     }
 
-    public void SelectTowerToBuild(TowerBlueprint blueprint)
+    public void SelectTowerByIndex(int index)
     {
-        selectedTower = blueprint;
+        if (availableTowers == null || index < 0 || index >= availableTowers.Length)
+        {
+            return;
+        }
+
+        selectedTowerIndex = index;
+        OnSelectedTowerChanged?.Invoke(selectedTowerIndex);
     }
 
     public bool BuildTowerOn(TowerSlot slot)
@@ -70,17 +108,40 @@ public class BuildManager : MonoBehaviour
             return false;
         }
 
-        if (!EconomyManager.Instance.SpendGold(selectedTower.Cost))
+        TowerBlueprint current = SelectedTower;
+
+        if (!EconomyManager.Instance.SpendGold(current.Cost))
         {
             return false;
         }
 
-        Tower newTower = Instantiate(selectedTower.TowerPrefab, slot.GetBuildPosition(), Quaternion.identity);
+        Tower newTower = Instantiate(current.TowerPrefab, slot.GetBuildPosition(), Quaternion.identity, towersContainer);
         slot.SetOccupied(newTower);
         OnTowerBuilt?.Invoke(newTower, slot);
 
         return true;
     }
 
-    public TowerBlueprint SelectedTower => selectedTower;
+    public bool BuildTowerAtPosition(Vector3 buildPosition)
+    {
+        if (!CanBuild || EconomyManager.Instance == null)
+        {
+            return false;
+        }
+
+        TowerBlueprint current = SelectedTower;
+
+        if (!EconomyManager.Instance.SpendGold(current.Cost))
+        {
+            return false;
+        }
+
+        Tower newTower = Instantiate(current.TowerPrefab, buildPosition, Quaternion.identity, towersContainer);
+        OnTowerBuilt?.Invoke(newTower, null);
+
+        return true;
+    }
+
+    public TowerBlueprint[] AvailableTowers => availableTowers;
+    public int SelectedTowerIndex => selectedTowerIndex;
 }
