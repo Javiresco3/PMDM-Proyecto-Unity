@@ -85,7 +85,7 @@ MonoBehaviour:
   m_MinValue: 0
   m_MaxValue: 1
   m_WholeNumbers: 0
-  m_Value: 0.99
+  m_Value: 1
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -200,7 +200,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 2}
+  m_AnchoredPosition: {x: 0, y: 1.5}
   m_SizeDelta: {x: 1, y: 0.2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &5669328848525009777
@@ -224,8 +224,8 @@ Canvas:
   m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
-  m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingLayerID: -829422109
+  m_SortingOrder: 10
   m_TargetDisplay: 0
 --- !u!114 &3733515080373548677
 MonoBehaviour:
@@ -456,11 +456,11 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingLayerID: -829422109
+  m_SortingLayer: 1
+  m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -4683159527671846743, guid: afb488f5b7ab0a6409a458e04056352d, type: 3}
+  m_Sprite: {fileID: -242600612277430007, guid: aadee443dd0ef2b4186b6d81279cf6e9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -484,9 +484,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
   targetPath: {fileID: 0}
-  moveSpeed: 3
+  moveSpeed: 2
   reachThreshold: 0.05
-  damageToBase: 1
+  damageToBase: 2
   spriteRenderer: {fileID: 5488417848747543298}
   facesRightByDefault: 1
 --- !u!114 &-8256819825065126703
@@ -501,7 +501,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f3a8483b51f8094f842e3654b489b13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHealth: 3
+  maxHealth: 5
+  goldReward: 10
 --- !u!58 &1985372673273483756
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -536,5 +537,5 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.9375}
+  m_Offset: {x: 0, y: 0.65}
   m_Radius: 0.9375
