@@ -107,13 +107,13 @@ En el Nivel 1 se introduce un panel interactivo visible a la derecha con las tec
 
 ## 7. Niveles
 
-### Nivel 1: Nombre
+### Nivel 1: Sendero del Valle de Resc
 
-* **Objetivo:**
-* **Elemento nuevo:**
-* **Escena de Unity:**
-* **Duración y dificultad:**
-* **Contenido opcional:**
+* **Objetivo:** Sobrevivir a las 3 oleadas de tropas humanas evitando que la salud del Monolito arcano (20 PV) llegue a cero.
+* **Elemento nuevo:** Invocación básica de esbirros oscuros en pedestales estratégicos mediante recursos obtenidos al derrotar enemigos.
+* **Escena de Unity:** `Assets/_Project/Scenes/Level_01.unity` (o el nombre exacto de tu escena principal).
+* **Duración y dificultad:** 2 - 3 minutos / Dificultad introductoria (3 oleadas progresivas de 4, 6 y 8 enemigos con 5 segundos de preparación entre rondas).
+* **Contenido opcional:** Superar el nivel sin que ningún enemigo alcance el Monolito (20/20 PV intactos).
 
 ### Nivel 2: Nombre
 
@@ -135,27 +135,55 @@ En el Nivel 1 se introduce un panel interactivo visible a la derecha con las tec
 
 ### Personaje del jugador
 
+* **El Hechicero de Resc (Representado por el Monolito Arcano):** Núcleo defensivo situado al final del sendero con **20 puntos de vida**. Si los invasores alcanzan su posición, le infligen daño directo; si su salud llega a 0, se produce la derrota.
+* **Esbirro Básico (`Tower_Basic`):** Unidad defensiva invocada sobre pedestales (`TowerSlot`) por un coste de **50 recursos**. Permanece estática, detecta enemigos en un radio de **3 unidades**, fija un único objetivo mientras permanezca dentro de su alcance y dispara proyectiles mágicos guiados (`1` de daño por impacto, cadencia de `1` disparo/segundo).
+
 ### Enemigos y obstáculos
+
+* **Soldado Humano Básico (`Enemy_Human_Basic`):** Infantería ligera que avanza siguiendo la ruta marcada por waypoints (`WaypointPath`), orientando su sprite automáticamente según la dirección horizontal del tramo. Posee **3 puntos de vida** (mostrados en una barra flotante sobre su cabeza), inflige daño al Monolito si cruza la defensa y otorga **10 recursos** únicamente si es abatido por las defensas del jugador.
 
 ## 9. Interfaz y flujo de pantallas
 
 ### Diagrama de flujo
 
+`Inicio de Nivel (Cuenta atrás 5s)` $\rightarrow$ `Oleada en curso (Combate e Invocación)` $\rightarrow$ `Descanso entre oleadas (5s)` $\rightarrow$ `Fin de partida (Panel Victoria o Panel Derrota)` $\rightarrow$ `Reinicio de escena`
+
 ### HUD
 
+La interfaz de partida (`MainCanvas`, escalada a `1920x1080` mediante *Scale With Screen Size*) utiliza paneles oscuros tipo cartel (`Panel_LeftHUD` y `Panel_RightHUD`) para garantizar la legibilidad sobre el terreno:
+
+* **Panel Superior Izquierdo (`Panel_LeftHUD`):** Muestra los puntos de vida restantes del Monolito (`Txt_BaseHealth`) y el saldo de recursos disponibles (`Txt_Gold`).
+* **Panel Superior Derecho (`Panel_RightHUD`):** Muestra la cuenta atrás previa a cada asalto y el progreso de rondas (`Txt_Wave`).
+* **Interfaz en Espacio de Mundo (*World Space*):** Cada enemigo incorpora sobre su cabeza un `Canvas` local con un `Slider` de salud bicolor (verde/rojo) que se actualiza reactivamente al recibir daño.
+
 ### Menús
+
+* **Panel de Victoria (`Panel_Victory`):** Pantalla modal oscura superpuesta al completar todas las oleadas; detiene la simulación (`Time.timeScale = 0`) y ofrece el botón `Volver a jugar` para reiniciar la escena.
+* **Panel de Derrota (`Panel_Defeat`):** Pantalla modal que se activa cuando la salud del Monolito llega a cero, bloqueando la interacción con el tablero y permitiendo reiniciar la partida.
 
 ## 10. Dirección de arte
 
 ### Estilo visual
 
+Pixel Art 2D con perspectiva cenital (*Top-Down*) estandarizado a **16 PPU (Pixels Per Unit)**, filtrado **Point (no filter)** y sin compresión para conservar bordes nítidos sin difuminado.
+
 ### Paleta de colores
+
+* **Entorno y camino:** Tonos naturales de pradera y tierra delimitados mediante Tilemaps para contrastar claramente la ruta transitable frente a las zonas de construcción.
+* **Facciones:** Tonos cálidos y metálicos para las tropas humanas invasoras frente a tonos oscuros, púrpuras y destellos mágicos para el Monolito y los esbirros invocados.
+* **Interfaz y feedback:** Rojo intenso (`#FF3B3B`) para alertas de derrota y daño, verde brillante (`#00FF20`) para salud activa y casillas construibles válidas, y amarillo dorado (`#FFD700`) para recursos y victoria.
 
 ### Tipografías
 
+TextMeshPro (`TMP_Text`) configurado con fuente legible de alto contraste sobre fondos oscuros semitransparentes.
+
 ### Moodboard
 
+Inspirado en juegos Pixel Art de fantasía oscura y estrategia cenital como *Kingdom Rush* (en su claridad de lectura de nodos y rutas) y *Vampire Survivors* / *Microfantasy* en la estética de sprites de 16x16.
+
 ### Justificación de la coherencia
+
+Todos los paquetes gráficos seleccionados comparten la misma cuadrícula base de 16x16 píxeles y perspectiva cenital uniforme, evitando mezclas de resolución o ángulos de cámara incompatibles entre escenarios, personajes, proyectiles y UI.
 
 ## 11. Sonido y música
 
@@ -171,11 +199,21 @@ En el Nivel 1 se introduce un panel interactivo visible a la derecha con las tec
 
 ### Efectos visuales y partículas
 
+* Proyectiles mágicos animados/estilizados (`Projectile_Magic`) que persiguen dinámicamente la posición del objetivo fijado hasta impactar.
+* Barras de vida flotantes por enemigo con actualización instantánea al recibir cada golpe.
+
 ### Iluminación
+
+Iluminación plana 2D (URP 2D) para garantizar máxima claridad visual en todo el mapa sin zonas oscuras que oculten enemigos o casillas.
 
 ### Cámara
 
+Cámara ortográfica fija encuadrando la totalidad del sendero, los pedestales de construcción y el Monolito para ofrecer visión táctica completa sin necesidad de desplazamiento.
+
 ### Técnicas de game feel
+
+* **Previsualización cromática de construcción:** Al pasar el cursor sobre un pedestal (`TowerSlot`), este se tiñe de verde si el jugador dispone de recursos suficientes o de rojo si el saldo es insuficiente.
+* **Fijación de objetivo (*Target Lock*) y orientación:** Las torres mantienen el foco sobre un mismo enemigo hasta abatirlo o hasta que abandona su radio de alcance, mientras los enemigos voltean su sprite (`flipX`) según el sentido de marcha en cada tramo.
 
 ## 13. Recursos de terceros
 
@@ -235,17 +273,34 @@ En el Nivel 1 se introduce un panel interactivo visible a la derecha con las tec
 
 ### Estructura del proyecto
 
-Se establece un estándar de formato de código unificado mediante .editorconfig. Las directrices de arquitectura, orden de scripts y restricciones para el desarrollo asistido quedan fijadas en el archivo raíz AGENTS.md.
+Todo el contenido propio del desarrollo se centraliza bajo `Assets/_Project/` organizado por responsabilidades (`Scenes`, `Scripts/Core`, `Scripts/Combat`, `Scripts/Enemies`, `Scripts/UI`, `Prefabs/Combat`, `Prefabs/Enemies`, `Prefabs/UI`). Se establece un estándar de formato unificado mediante `.editorconfig`, y las directrices de arquitectura y restricciones para el desarrollo asistido quedan fijadas en `AGENTS.md`.
 
 ### Arquitectura del código
 
+* **Patrón Singleton desacoplado:** Los gestores centrales (`GameManager`, `WaveManager`, `EconomyManager`, `BuildManager` y `BaseHealth`) exponen una instancia estática controlada con limpieza en `OnDestroy()`.
+* **Programación reactiva basada en eventos (`Action`):** Toda la interfaz (`BaseHealthUI`, `EconomyUI`, `WaveUI`, `GameEndUI` y `EnemyHealthBar`) se suscribe a eventos C# en `OnEnable`/`Start` y se desuscribe estrictamente en `OnDisable`/`OnDestroy`, eliminando consultas repetitivas en `Update`.
+* **Optimización de memoria y CPU:** Uso de `Physics2D.OverlapCircle` con `ContactFilter2D` y buffers preasignados (`Collider2D[]`) para detección sin generación de basura (*zero GC Alloc*), prohibición de `GetComponent` o `Find` en bucles, y comprobaciones explícitas de nulidad sobre objetos de Unity.
+
 ### Paquetes de Unity
+
+* **Universal Render Pipeline (URP 2D):** Renderizado 2D optimizado.
+* **2D Tilemap Editor:** Construcción modular del terreno y caminos.
+* **TextMeshPro (TMP):** Renderizado nítido de textos en pantalla.
+* **Unity UI (uGUI):** Gestión de Canvas, Sliders en espacio de mundo y paneles modales.
 
 ### Guardado de datos
 
+No se requiere persistencia en disco entre sesiones para el prototipo actual; el estado de la partida se reinicia limpiamente mediante `SceneManager.LoadScene`.
+
 ### Problemas técnicos y soluciones
 
+* **Desfase vertical de sprites sobre la ruta:** Al pivotar los personajes en el centro, sus pies pisaban por debajo del camino; se resolvió ajustando la alineación del terreno respecto a los waypoints.
+* **Deformación del componente Slider en barras de vida:** Unity aplica por defecto una textura redondeada (`UISprite`) y márgenes internos pensados para un tirador (*Handle*); se resolvió limpiando el `Source Image`, reseteando los márgenes de `Fill Area` a `0` y trabajando con rangos enteros directos (`0` a `maxHealth`).
+* **Obsolescencia de `OverlapCircleNonAlloc`:** En Unity 6 el método emite advertencia de obsolescencia; se migró a `Physics2D.OverlapCircle` con `ContactFilter2D` manteniendo cero asignaciones de memoria.
+
 ### Errores conocidos
+
+Ningún error bloqueante conocido en la versión actual.
 
 ## 16. Diario de desarrollo
 
@@ -317,6 +372,15 @@ Se establece un estándar de formato de código unificado mediante .editorconfig
   * Se establece una fase de preparación temporal fija entre rondas para dar margen al jugador a recuperarse y planificar defensas antes de la siguiente oleada.
   * Se ha implementado feedback cromático al pasar el cursor sobre cada casilla (verde si hay oro suficiente, rojo si falta oro) y bloqueo contra clics atravesando la interfaz de usuario (`IsPointerOverGameObject`).
   * Al alcanzarse la victoria o la derrota se pausa la simulación (`Time.timeScale = 0f`) y se bloquean los clics sobre las casillas del mapa, restableciendo la escala de tiempo de forma segura al reiniciar la escena.
+
+  ### 2026-11-16
+  
+* **Qué se ha hecho:**
+  * Reconstrucción de `MainCanvas` tras una eliminación accidental en la escena y conversión a Prefab de respaldo en `Assets/_Project/Prefabs/UI/MainCanvas.prefab` para evitar futuras pérdidas de configuración.
+  * Creación de los paneles contenedores `Panel_LeftHUD` y `Panel_RightHUD` con estilo oscuro tipo cartel para mejorar el contraste y legibilidad de los contadores de vida, oro y oleadas sobre el terreno.
+  * Actualización integral de las secciones técnicas y de diseño del GDD (secciones 7, 8, 9, 10, 12 y 15) reflejando la arquitectura actual del proyecto.
+* **Problemas surgidos:** Eliminación accidental del `MainCanvas` durante ajustes de escena, solucionado estandarizando su guardado como Prefab.
+* **Decisiones de diseño:** Se añaden fondos tipo estandarte/cartel bajo los textos del HUD superior para garantizar su lectura independientemente del color del terreno subyacente.
 
 ### AAAA-MM-DD
 
