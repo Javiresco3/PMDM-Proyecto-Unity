@@ -484,9 +484,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
   targetPath: {fileID: 0}
-  moveSpeed: 2
+  moveSpeed: 2.2
   reachThreshold: 0.05
-  damageToBase: 2
+  damageToBase: 1
   spriteRenderer: {fileID: 5488417848747543298}
   facesRightByDefault: 1
 --- !u!114 &-8256819825065126703
@@ -501,8 +501,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f3a8483b51f8094f842e3654b489b13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHealth: 10
-  goldReward: 10
+  maxHealth: 6
+  goldReward: 5
 --- !u!58 &1985372673273483756
 CircleCollider2D:
   m_ObjectHideFlags: 0

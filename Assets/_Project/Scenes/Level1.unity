@@ -7668,7 +7668,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c95902103ea6cc14cb8a986800cef3b9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EconomyManager
-  startingGold: 200
+  startingGold: 80
 --- !u!4 &538625080
 Transform:
   m_ObjectHideFlags: 0
@@ -13492,7 +13492,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 137b46cdddfa03048aa53352ff9e868e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseHealth
-  maxHealth: 5
+  maxHealth: 10
 --- !u!212 &897535981
 SpriteRenderer:
   serializedVersion: 3
@@ -16346,9 +16346,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RuneForgeManager
   sequenceLength: 4
-  sequenceTimeLimit: 6
-  lockoutDuration: 2
-  resourceReward: 25
+  sequenceTimeLimit: 5.5
+  lockoutDuration: 2.5
+  resourceReward: 8
 --- !u!4 &1036755748
 Transform:
   m_ObjectHideFlags: 0
@@ -16587,28 +16587,42 @@ MonoBehaviour:
   - waveName: Oleada 2
     enemyGroups:
     - enemyPrefab: {fileID: 8605340769892146058, guid: c6529eae09e6b834881d9afa48428534, type: 3}
-      count: 4
-      spawnInterval: 1.4
+      count: 6
+      spawnInterval: 1.3
       delayBeforeGroup: 0
     - enemyPrefab: {fileID: 8605340769892146058, guid: 1956f2bda005cde45a98f2c54efd8014, type: 3}
-      count: 3
-      spawnInterval: 0.9
+      count: 5
+      spawnInterval: 1.5
       delayBeforeGroup: 2
   - waveName: Oleada 3
     enemyGroups:
-    - enemyPrefab: {fileID: 8605340769892146058, guid: c6529eae09e6b834881d9afa48428534, type: 3}
-      count: 5
-      spawnInterval: 1.8
-      delayBeforeGroup: 0
-    - enemyPrefab: {fileID: 8605340769892146058, guid: 1956f2bda005cde45a98f2c54efd8014, type: 3}
+    - enemyPrefab: {fileID: 8605340769892146058, guid: 8aaa66dbac9126b41b0f2199b73989b6, type: 3}
       count: 2
-      spawnInterval: 4.5
-      delayBeforeGroup: 2.5
+      spawnInterval: 4
+      delayBeforeGroup: 0
+    - enemyPrefab: {fileID: 8605340769892146058, guid: c6529eae09e6b834881d9afa48428534, type: 3}
+      count: 6
+      spawnInterval: 1.1
+      delayBeforeGroup: 8.5
+    - enemyPrefab: {fileID: 8605340769892146058, guid: 1956f2bda005cde45a98f2c54efd8014, type: 3}
+      count: 5
+      spawnInterval: 1
+      delayBeforeGroup: 13.5
+  - waveName: Oleada 4
+    enemyGroups:
     - enemyPrefab: {fileID: 8605340769892146058, guid: 8aaa66dbac9126b41b0f2199b73989b6, type: 3}
       count: 4
-      spawnInterval: 2.2
-      delayBeforeGroup: 1
-  timeBetweenWaves: 5
+      spawnInterval: 3.5
+      delayBeforeGroup: 0
+    - enemyPrefab: {fileID: 8605340769892146058, guid: c6529eae09e6b834881d9afa48428534, type: 3}
+      count: 8
+      spawnInterval: 1
+      delayBeforeGroup: 8
+    - enemyPrefab: {fileID: 8605340769892146058, guid: 1956f2bda005cde45a98f2c54efd8014, type: 3}
+      count: 8
+      spawnInterval: 0.5
+      delayBeforeGroup: 13
+  timeBetweenWaves: 4
   waypointPath: {fileID: 1644090955}
   enemiesContainer: {fileID: 0}
 --- !u!4 &1062535789
@@ -28563,10 +28577,10 @@ MonoBehaviour:
     cost: 50
   - towerName: Rapido
     towerPrefab: {fileID: 15193203245857439, guid: 025cd4a1e1a8cc44283d1714f5dd7641, type: 3}
-    cost: 75
+    cost: 80
   - towerName: Fuerte
     towerPrefab: {fileID: 15193203245857439, guid: 41342f0b59e3e5b49809f0e93a6ad005, type: 3}
-    cost: 100
+    cost: 120
   towersContainer: {fileID: 0}
 --- !u!4 &1870765494
 Transform:

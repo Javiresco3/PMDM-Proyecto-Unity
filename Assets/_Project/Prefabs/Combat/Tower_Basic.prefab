@@ -138,7 +138,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7179f3ab93b7e1343af452b625c1b3a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tower
-  attackRange: 3
+  attackRange: 2.6
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64

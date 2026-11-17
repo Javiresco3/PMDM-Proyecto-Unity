@@ -138,13 +138,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7179f3ab93b7e1343af452b625c1b3a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tower
-  attackRange: 2.5
+  attackRange: 2.2
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
   projectilePrefab: {fileID: 3411295740005125646, guid: 09dbcc3c93975d84ea692f6c51661fe4, type: 3}
   firePoint: {fileID: 2122477972967646091}
-  fireRate: 0.5
+  fireRate: 0.6
 --- !u!58 &5010337770746865066
 CircleCollider2D:
   m_ObjectHideFlags: 0

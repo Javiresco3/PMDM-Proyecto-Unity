@@ -108,4 +108,4 @@ MonoBehaviour:
   speed: 8
   hitDistance: 0.15
   maxLifetime: 5
-  damage: 2
+  damage: 1

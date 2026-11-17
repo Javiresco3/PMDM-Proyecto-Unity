@@ -109,11 +109,11 @@ En el Nivel 1 se introduce un panel interactivo visible a la derecha con las tec
 
 ### Nivel 1: Sendero del Valle de Resc
 
-* **Objetivo:** Sobrevivir a las 3 oleadas de tropas humanas evitando que la salud del Monolito arcano (20 PV) llegue a cero.
-* **Elemento nuevo:** Invocación básica de esbirros oscuros en pedestales estratégicos mediante recursos obtenidos al derrotar enemigos.
+* **Objetivo:** Sobrevivir a las 4 oleadas de tropas humanas evitando que la salud del Monolito arcano (10 PV) llegue a cero.
+* **Elemento nuevo:** Invocación de esbirros oscuros en cuadrícula (`1x1`) y canalización activa de secuencias rúnicas (`Q-W-E-R`) para sostener la generación de recursos.
 * **Escena de Unity:** `Assets/_Project/Scenes/Level_01.unity` (o el nombre exacto de tu escena principal).
-* **Duración y dificultad:** 2 - 3 minutos / Dificultad introductoria (3 oleadas progresivas de 4, 6 y 8 enemigos con 5 segundos de preparación entre rondas).
-* **Contenido opcional:** Superar el nivel sin que ningún enemigo alcance el Monolito (20/20 PV intactos).
+* **Duración y dificultad:** 2,5 - 3 minutos / Dificultad progresiva (4 oleadas deterministas en un mapa en serpentina de `20x12` unidades, con 4 segundos de descanso entre rondas y formaciones combinadas de vanguardia blindada y pelotones rápidos).
+* **Contenido opcional:** Superar el nivel manteniendo intactos los 10 puntos de vida del Monolito.
 
 ### Nivel 2: Nombre
 
@@ -135,16 +135,16 @@ En el Nivel 1 se introduce un panel interactivo visible a la derecha con las tec
 
 ### Personaje del jugador
 
-* **El Hechicero de Resc (Representado por el Monolito Arcano):** Núcleo defensivo situado al final del sendero con **20 puntos de vida**. Si los invasores alcanzan su posición, le infligen daño directo; si su salud llega a 0, se produce la derrota.
-* **Esbirro Básico (`Tower_Basic`):** Unidad defensiva equilibrada con coste de **50 recursos**, radio de detección de **3.0 unidades**, cadencia de **1.0 disparo/segundo** y proyectiles mágicos de **1 punto de daño**.
-* **Esbirro Cazador (`Tower_Fast`):** Unidad ágil de largo alcance (**4.5 unidades**) con coste de **75 recursos**, alta cadencia (**2.2 disparos/segundo**) y proyectiles rápidos de **1 punto de daño**, especializada en interceptar exploradores veloces.
-* **Tótem / Gólem Pesado (`Tower_Heavy`):** Estructura de alto impacto con coste de **110 recursos**, corto alcance (**2.4 unidades**), cadencia lenta (**0.5 disparos/segundo**) y proyectiles pesados de **3 puntos de daño**, diseñada para derribar caballeros blindados.
+* **El Hechicero de Resc (Representado por el Monolito Arcano):** Núcleo defensivo situado en el extremo derecho del sendero con **10 puntos de vida**. Si los invasores alcanzan su posición, le infligen daño directo; si su salud llega a 0, se produce la derrota.
+* **Esbirro Básico (`Tower_Basic`):** Unidad defensiva equilibrada con coste de **50 recursos**, radio de detección de **2.6 unidades**, cadencia de **1.0 disparo/segundo** y proyectiles mágicos de **1 punto de daño**.
+* **Esbirro Cazador (`Tower_Fast`):** Unidad ágil de largo alcance (**3.3 unidades**) con coste de **80 recursos**, alta cadencia (**2.0 disparos/segundo**) y proyectiles rápidos de **1 punto de daño**, especializada en interceptar exploradores veloces.
+* **Tótem / Gólem Pesado (`Tower_Heavy`):** Estructura de alto impacto con coste de **120 recursos**, corto alcance (**2.2 unidades**), cadencia lenta (**0.6 disparos/segundo**) y proyectiles pesados de **5 puntos de daño**, diseñada para derribar caballeros blindados.
 
 ### Enemigos y obstáculos
 
-* **Soldado Humano Básico (`Enemy_Human_Basic`):** Infantería estándar que avanza siguiendo la ruta marcada por waypoints (`WaypointPath`), orientando su sprite horizontalmente (`flipX`). Posee **3 puntos de vida**, velocidad media (`2.0`), inflige **1 punto de daño** al Monolito si llega al final y otorga **10 recursos** al ser abatido.
-* **Explorador Humano Rápido (`Enemy_Human_Fast`):** Unidad ligera de alta velocidad (`3.5`) y baja resistencia (**2 puntos de vida**), diseñada para rebasar defensas lentas. Otorga **8 recursos** al ser derrotada.
-* **Caballero Pesado (`Enemy_Human_Tank`):** Tropa blindada de avance lento (`1.2`) y gran resistencia (**8 puntos de vida**). Inflige **2 puntos de daño** al Monolito si alcanza la meta y otorga **25 recursos** al ser eliminada.
+* **Soldado Humano Básico (`Enemy_Human_Basic`):** Infantería estándar que avanza siguiendo la ruta marcada por waypoints (`WaypointPath`), orientando su sprite horizontalmente (`flipX`). Posee **6 puntos de vida**, velocidad media (`2.2`), inflige **1 punto de daño** al Monolito si llega al final y otorga **5 recursos** al ser abatido.
+* **Explorador Humano Rápido (`Enemy_Human_Fast`):** Unidad ligera de alta velocidad (`3.8`) y baja resistencia (**4 puntos de vida**), diseñada para avanzar en pelotones compactos y rebasar defensas ocupadas. Inflige **1 punto de daño** al Monolito y otorga **4 recursos** al ser derrotada.
+* **Caballero Pesado (`Enemy_Human_Tank`):** Tropa blindada de avance lento (`1.2`) y gran resistencia (**25 puntos de vida**). Encabeza las formaciones avanzadas como escudo frente a las torres con fijación de objetivo, inflige **3 puntos de daño** al Monolito si alcanza la meta y otorga **15 recursos** al ser eliminada.
 
 ## 9. Interfaz y flujo de pantallas
 
@@ -161,6 +161,7 @@ La interfaz de partida (`MainCanvas`, escalada a `1920x1080` mediante *Scale Wit
 * **Panel Inferior Central (`Panel_BottomHUD`):** Barra de selección con botones interactivos (`TowerSelectorUI`) para elegir entre los tres tipos de defensas (`Básico`, `Cazador`, `Tótem`), mostrando su coste en recursos y resaltando en verde la selección activa.
 * **Panel Lateral Derecho (`Panel_RuneForge`):** Interfaz reactiva de la Forja de Runas (`RuneForgeUI`) que muestra la secuencia activa de 4 teclas (`Q`, `W`, `E`, `R`) con códigos de color elemental, barra de tiempo restante y aviso de bloqueo de 2 segundos ante pulsaciones erróneas.
 * **Interfaz en Espacio de Mundo (*World Space*):** Cada enemigo incorpora sobre su cabeza un `Canvas` local con un `Slider` de salud bicolor (verde/rojo) que se actualiza reactivamente al recibir daño.
+* **Panel Superior-Medio Derecho (`Panel_RuneForge`):** Situado en el lateral derecho justo debajo del contador de oleadas (`Panel_RightHUD`) para mantener despejada la zona central derecha donde se ubica el Monolito. Muestra la secuencia activa de 4 teclas (`Q`, `W`, `E`, `R`) con códigos de color elemental, barra de tiempo restante y aviso de bloqueo de 2.5 segundos ante pulsaciones erróneas.
 
 ### Menús
 
@@ -414,11 +415,18 @@ Ningún error bloqueante conocido en la versión actual.
 ### 2026-11-17
 
 * **Qué se ha hecho:**
-  * Implementación de `RuneForgeManager.cs` bajo patrón Singleton para generar secuencias rúnicas aleatorias (`Q`, `W`, `E`, `R`) temporizadas, otorgar recursos extra al completarlas en `EconomyManager` y aplicar penalización de bloqueo de 2 segundos ante pulsaciones erróneas.
+  * Implementación de `RuneForgeManager.cs` bajo patrón Singleton para generar secuencias rúnicas aleatorias (`Q`, `W`, `E`, `R`) temporizadas (`5.5s`), otorgar recursos extra al completarlas en `EconomyManager` (`8` recursos) y aplicar penalización de bloqueo (`2.5s`) ante pulsaciones erróneas.
   * Implementación de `RuneForgeUI.cs` para renderizar de forma reactiva (sin uso de `Update`) el panel lateral de runas, colores elementales, barra de tiempo y estados de bloqueo.
-  * Montaje del panel lateral `Panel_RuneForge` en `MainCanvas` y actualización del Prefab de interfaz.
-* **Problemas surgidos:** Desajuste inicial de centrado en las etiquetas `Text (TMP)` dentro de los contenedores de runas con `Horizontal Layout Group`, corregido estirando sus anclas al contenedor padre y centrando la alineación en TextMeshPro.
-* **Decisiones de diseño:** Si el temporizador de una secuencia expira sin que el jugador la complete, se genera una nueva secuencia sin bloquear el panel, reservando el bloqueo de 2 segundos exclusivamente para errores de pulsación activa (`Q-W-E-R`) para no penalizar al jugador mientras coloca torres con el ratón.
+  * Montaje de `Panel_RuneForge` en la zona superior-media derecha de `MainCanvas` (debajo de `Panel_RightHUD`) para no ocultar el Monolito situado en el centro-derecha del escenario, y guardado en el Prefab de interfaz.
+  * Nivelación integral del Nivel 1 adaptada al mapa en serpentina (`20x12`): reducción de salud del Monolito a `10 PV`, ajuste del oro inicial a `85`, calibración de estadísticas de las 3 torres y los 3 enemigos, reducción de recompensas por baja (`5`, `4` y `15` recursos) y reestructuración de las 4 oleadas en `WaveManager` con tanques en vanguardia seguidos de pelotones rápidos.
+* **Problemas surgidos:**
+  * Desajuste inicial de centrado en las etiquetas `Text (TMP)` dentro de los contenedores de runas con `Horizontal Layout Group`, corregido estirando sus anclas al contenedor padre y centrando la alineación en TextMeshPro.
+  * El panel de runas colocado inicialmente en el centro-derecha tapaba el Monolito; se reubicó debajo del panel de oleadas.
+  * En las pruebas de nivelación, los tanques quedaban rezagados al salir detrás de los enemigos rápidos y el exceso de oro por baja restaba protagonismo a las runas; se resolvió invirtiendo el orden de salida en las oleadas 3 y 4 y recortando las recompensas por enemigo.
+* **Decisiones de diseño:**
+  * Si el temporizador de una secuencia rúnica expira sin completarse, se genera una nueva secuencia sin bloquear el panel, reservando el bloqueo de 2.5 segundos exclusivamente para fallos de pulsación activa (`Q-W-E-R`).
+  * En las oleadas avanzadas, los caballeros pesados salen en primer lugar (`Delay 0`) para absorber el fuego de las torres con *Target Lock* mientras los exploradores rápidos los alcanzan y adelantan en la zona central del recorrido.
+  * Se reducen las recompensas económicas por baja (`5`, `4` y `15`) para que la resolución activa de runas sea indispensable para financiar las defensas de la oleada final.
 
 ### AAAA-MM-DD
 
