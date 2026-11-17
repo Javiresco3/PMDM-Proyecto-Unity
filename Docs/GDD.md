@@ -136,24 +136,30 @@ En el Nivel 1 se introduce un panel interactivo visible a la derecha con las tec
 ### Personaje del jugador
 
 * **El Hechicero de Resc (Representado por el Monolito Arcano):** Núcleo defensivo situado al final del sendero con **20 puntos de vida**. Si los invasores alcanzan su posición, le infligen daño directo; si su salud llega a 0, se produce la derrota.
-* **Esbirro Básico (`Tower_Basic`):** Unidad defensiva invocada sobre pedestales (`TowerSlot`) por un coste de **50 recursos**. Permanece estática, detecta enemigos en un radio de **3 unidades**, fija un único objetivo mientras permanezca dentro de su alcance y dispara proyectiles mágicos guiados (`1` de daño por impacto, cadencia de `1` disparo/segundo).
+* **Esbirro Básico (`Tower_Basic`):** Unidad defensiva equilibrada con coste de **50 recursos**, radio de detección de **3.0 unidades**, cadencia de **1.0 disparo/segundo** y proyectiles mágicos de **1 punto de daño**.
+* **Esbirro Cazador (`Tower_Fast`):** Unidad ágil de largo alcance (**4.5 unidades**) con coste de **75 recursos**, alta cadencia (**2.2 disparos/segundo**) y proyectiles rápidos de **1 punto de daño**, especializada en interceptar exploradores veloces.
+* **Tótem / Gólem Pesado (`Tower_Heavy`):** Estructura de alto impacto con coste de **110 recursos**, corto alcance (**2.4 unidades**), cadencia lenta (**0.5 disparos/segundo**) y proyectiles pesados de **3 puntos de daño**, diseñada para derribar caballeros blindados.
 
 ### Enemigos y obstáculos
 
-* **Soldado Humano Básico (`Enemy_Human_Basic`):** Infantería ligera que avanza siguiendo la ruta marcada por waypoints (`WaypointPath`), orientando su sprite automáticamente según la dirección horizontal del tramo. Posee **3 puntos de vida** (mostrados en una barra flotante sobre su cabeza), inflige daño al Monolito si cruza la defensa y otorga **10 recursos** únicamente si es abatido por las defensas del jugador.
+* **Soldado Humano Básico (`Enemy_Human_Basic`):** Infantería estándar que avanza siguiendo la ruta marcada por waypoints (`WaypointPath`), orientando su sprite horizontalmente (`flipX`). Posee **3 puntos de vida**, velocidad media (`2.0`), inflige **1 punto de daño** al Monolito si llega al final y otorga **10 recursos** al ser abatido.
+* **Explorador Humano Rápido (`Enemy_Human_Fast`):** Unidad ligera de alta velocidad (`3.5`) y baja resistencia (**2 puntos de vida**), diseñada para rebasar defensas lentas. Otorga **8 recursos** al ser derrotada.
+* **Caballero Pesado (`Enemy_Human_Tank`):** Tropa blindada de avance lento (`1.2`) y gran resistencia (**8 puntos de vida**). Inflige **2 puntos de daño** al Monolito si alcanza la meta y otorga **25 recursos** al ser eliminada.
 
 ## 9. Interfaz y flujo de pantallas
 
 ### Diagrama de flujo
 
-`Inicio de Nivel (Cuenta atrás 5s)` $\rightarrow$ `Oleada en curso (Combate e Invocación)` $\rightarrow$ `Descanso entre oleadas (5s)` $\rightarrow$ `Fin de partida (Panel Victoria o Panel Derrota)` $\rightarrow$ `Reinicio de escena`
+`Inicio de Nivel (Cuenta atrás 5s)` $\rightarrow$ `Oleada en curso (Combate, Forja de Runas e Invocación)` $\rightarrow$ `Descanso entre oleadas (5s)` $\rightarrow$ `Fin de partida (Panel Victoria o Panel Derrota)` $\rightarrow$ `Reinicio de escena`
 
 ### HUD
 
-La interfaz de partida (`MainCanvas`, escalada a `1920x1080` mediante *Scale With Screen Size*) utiliza paneles oscuros tipo cartel (`Panel_LeftHUD` y `Panel_RightHUD`) para garantizar la legibilidad sobre el terreno:
+La interfaz de partida (`MainCanvas`, escalada a `1920x1080` mediante *Scale With Screen Size*) utiliza paneles oscuros tipo cartel para garantizar la legibilidad sobre el terreno:
 
 * **Panel Superior Izquierdo (`Panel_LeftHUD`):** Muestra los puntos de vida restantes del Monolito (`Txt_BaseHealth`) y el saldo de recursos disponibles (`Txt_Gold`).
 * **Panel Superior Derecho (`Panel_RightHUD`):** Muestra la cuenta atrás previa a cada asalto y el progreso de rondas (`Txt_Wave`).
+* **Panel Inferior Central (`Panel_BottomHUD`):** Barra de selección con botones interactivos (`TowerSelectorUI`) para elegir entre los tres tipos de defensas (`Básico`, `Cazador`, `Tótem`), mostrando su coste en recursos y resaltando en verde la selección activa.
+* **Panel Lateral Derecho (`Panel_RuneForge`):** Interfaz reactiva de la Forja de Runas (`RuneForgeUI`) que muestra la secuencia activa de 4 teclas (`Q`, `W`, `E`, `R`) con códigos de color elemental, barra de tiempo restante y aviso de bloqueo de 2 segundos ante pulsaciones erróneas.
 * **Interfaz en Espacio de Mundo (*World Space*):** Cada enemigo incorpora sobre su cabeza un `Canvas` local con un `Slider` de salud bicolor (verde/rojo) que se actualiza reactivamente al recibir daño.
 
 ### Menús
@@ -199,7 +205,7 @@ Todos los paquetes gráficos seleccionados comparten la misma cuadrícula base d
 
 ### Efectos visuales y partículas
 
-* Proyectiles mágicos animados/estilizados (`Projectile_Magic`) que persiguen dinámicamente la posición del objetivo fijado hasta impactar.
+* Proyectiles diferenciados por rol (`Projectile_Magic`, `Projectile_Fast` y `Projectile_Heavy`) que persiguen dinámicamente la posición del objetivo fijado hasta impactar.
 * Barras de vida flotantes por enemigo con actualización instantánea al recibir cada golpe.
 
 ### Iluminación
@@ -208,11 +214,12 @@ Iluminación plana 2D (URP 2D) para garantizar máxima claridad visual en todo e
 
 ### Cámara
 
-Cámara ortográfica fija encuadrando la totalidad del sendero, los pedestales de construcción y el Monolito para ofrecer visión táctica completa sin necesidad de desplazamiento.
+Cámara ortográfica fija encuadrando la totalidad del sendero, las casillas construibles y el Monolito para ofrecer visión táctica completa sin necesidad de desplazamiento.
 
 ### Técnicas de game feel
 
-* **Previsualización cromática de construcción:** Al pasar el cursor sobre un pedestal (`TowerSlot`), este se tiñe de verde si el jugador dispone de recursos suficientes o de rojo si el saldo es insuficiente.
+* **Previsualización cromática en cuadrícula:** Al desplazar el cursor sobre el terreno (`FreeBuildController`), un indicador visual se encaja automáticamente en la baldosa (`1x1`) bajo el ratón y se tiñe de verde si la casilla está libre y hay recursos suficientes, o de rojo si está ocupada, pertenece al camino o falta saldo.
+* **Feedback de Forja de Runas:** Cada pulsación correcta oscurece el nodo rúnico completado, el éxito otorga recursos inmediatos con confirmación textual y el fallo tiñe de rojo las casillas durante los 2 segundos de bloqueo.
 * **Fijación de objetivo (*Target Lock*) y orientación:** Las torres mantienen el foco sobre un mismo enemigo hasta abatirlo o hasta que abandona su radio de alcance, mientras los enemigos voltean su sprite (`flipX`) según el sentido de marcha en cada tramo.
 
 ## 13. Recursos de terceros
@@ -252,14 +259,16 @@ Cámara ortográfica fija encuadrando la totalidad del sendero, los pedestales d
 | `EnemyHealthBar.cs` | Vinculación reactiva del Slider de salud en espacio de mundo (*World Space*) mediante eventos desacoplados, sin llamadas en bucle `Update`. |
 | `EconomyManager.cs` | Gestión centralizada de recursos (oro), validación de transacciones y disparo de eventos de saldo. |
 | `EconomyUI.cs` | Refresco reactivo del contador de oro en la interfaz mediante eventos C#, sin sobrecarga de polling. |
-| `WaveManager.cs` | Control de flujo de rondas, estados de oleada, instanciación secuenciada por corrutinas y balance de enemigos activos. |
+| `WaveManager.cs` | Control de flujo de rondas, lanzamiento concurrente de grupos mixtos por corrutinas, estados de oleada y balance de enemigos activos. |
 | `WaveUI.cs` | Actualización basada en eventos del estado de oleadas, cuenta atrás y victoria en TextMeshPro. |
-| `BuildManager.cs` | Singleton gestor de invocación, validación de saldo económico e instanciación de torres sobre casillas disponibles. |
-| `TowerSlot.cs` | Control interactivo de casillas construibles mediante eventos de ratón, bloqueo de ocupación y retroalimentación visual de coste. |
+| `BuildManager.cs` | Singleton gestor del catálogo de torres, selección por índice, validación de saldo económico e instanciación sobre el mapa. |
+| `TowerSlot.cs` | Prototipo inicial de casillas fijas construibles mediante eventos de ratón y retroalimentación visual de coste. |
+| `FreeBuildController.cs` | Controlador global de construcción con ajuste automático a cuadrícula (`SnapToGrid`), validación física sin asignación de memoria (`OverlapCircle`) e indicador visual de baldosa bajo el cursor. |
+| `TowerSelectorUI.cs` | Gestión reactiva de la barra inferior de selección de torres, actualización de etiquetas de coste y resaltado visual del botón activo. |
 | `GameManager.cs` | Singleton de flujo de partida (`Playing`, `Victory`, `Defeat`), suscripción a condiciones de victoria/derrota, pausa y reinicio de escena. |
 | `GameEndUI.cs` | Activación reactiva de los paneles de Victoria y Derrota y vinculación limpia de botones de reinicio. |
-| `TowerSelectorUI.cs` | Gestión reactiva de la barra inferior de selección de torres, actualización de etiquetas de coste y resaltado visual del botón activo. |
-| `FreeBuildController.cs` | Controlador de colocación libre en el terreno mediante validación física sin asignación de memoria (`OverlapCircle`) e indicador visual bajo el cursor. |
+| `RuneForgeManager.cs` | Gestor de la mecánica diferencial de Forja de Runas (`Q-W-E-R`), temporizador de secuencia, bloqueo por fallo y recompensa de recursos. |
+| `RuneForgeUI.cs` | Interfaz reactiva del panel lateral de runas con colores elementales, progreso de secuencia y barra de temporizador sin consultas en `Update`. |
 
 ### Modificaciones y adaptaciones
 
@@ -279,16 +288,16 @@ Todo el contenido propio del desarrollo se centraliza bajo `Assets/_Project/` or
 
 ### Arquitectura del código
 
-* **Patrón Singleton desacoplado:** Los gestores centrales (`GameManager`, `WaveManager`, `EconomyManager`, `BuildManager` y `BaseHealth`) exponen una instancia estática controlada con limpieza en `OnDestroy()`.
-* **Programación reactiva basada en eventos (`Action`):** Toda la interfaz (`BaseHealthUI`, `EconomyUI`, `WaveUI`, `GameEndUI` y `EnemyHealthBar`) se suscribe a eventos C# en `OnEnable`/`Start` y se desuscribe estrictamente en `OnDisable`/`OnDestroy`, eliminando consultas repetitivas en `Update`.
-* **Optimización de memoria y CPU:** Uso de `Physics2D.OverlapCircle` con `ContactFilter2D` y buffers preasignados (`Collider2D[]`) para detección sin generación de basura (*zero GC Alloc*), prohibición de `GetComponent` o `Find` en bucles, y comprobaciones explícitas de nulidad sobre objetos de Unity.
+* **Patrón Singleton desacoplado:** Los gestores centrales (`GameManager`, `WaveManager`, `EconomyManager`, `BuildManager`, `BaseHealth` y `RuneForgeManager`) exponen una instancia estática controlada con limpieza en `OnDestroy()`.
+* **Programación reactiva basada en eventos (`Action`):** Toda la interfaz (`BaseHealthUI`, `EconomyUI`, `WaveUI`, `GameEndUI`, `TowerSelectorUI`, `RuneForgeUI` y `EnemyHealthBar`) se suscribe a eventos C# en `Start` y se desuscribe estrictamente en `OnDestroy`, eliminando consultas repetitivas en `Update`.
+* **Optimización de memoria y CPU:** Uso de `Physics2D.OverlapCircle` con `ContactFilter2D` y buffers preasignados (`Collider2D[]`) tanto en detección de enemigos (`Tower`) como en validación de cuadrícula de construcción (`FreeBuildController`) para garantizar cero recolección de basura (*zero GC Alloc*), prohibición de `GetComponent` o `Find` en bucles, y comprobaciones explícitas de nulidad sobre objetos de Unity.
 
 ### Paquetes de Unity
 
-* **Universal Render Pipeline (URP 2D):** Renderizado 2D optimizado.
-* **2D Tilemap Editor:** Construcción modular del terreno y caminos.
+* **Universal Render Pipeline (URP 2D):** Renderizado 2D optimizado con ordenación por *Sorting Layers* (`Default`, `Gameplay`, `UI_World`).
+* **Input System / Input Manager (Both):** Compatibilidad de lectura simultánea de teclado (`Q-W-E-R`) y puntero de ratón.
 * **TextMeshPro (TMP):** Renderizado nítido de textos en pantalla.
-* **Unity UI (uGUI):** Gestión de Canvas, Sliders en espacio de mundo y paneles modales.
+* **Unity UI (uGUI):** Gestión de Canvas, Horizontal Layout Groups, Sliders y paneles modales.
 
 ### Guardado de datos
 
@@ -296,9 +305,10 @@ No se requiere persistencia en disco entre sesiones para el prototipo actual; el
 
 ### Problemas técnicos y soluciones
 
-* **Desfase vertical de sprites sobre la ruta:** Al pivotar los personajes en el centro, sus pies pisaban por debajo del camino; se resolvió ajustando la alineación del terreno respecto a los waypoints.
-* **Deformación del componente Slider en barras de vida:** Unity aplica por defecto una textura redondeada (`UISprite`) y márgenes internos pensados para un tirador (*Handle*); se resolvió limpiando el `Source Image`, reseteando los márgenes de `Fill Area` a `0` y trabajando con rangos enteros directos (`0` a `maxHealth`).
+* **Superposición de renderizado entre escenario y personajes:** Los enemigos quedaban ocultos bajo las baldosas del camino; se resolvió definiendo las capas de ordenación `Default` (terreno) y `Gameplay` (entidades dinámicas) y forzando `Z = 0` en el punto de aparición.
+* **Deformación del componente Slider en barras de vida y temporizadores:** Unity aplica por defecto una textura redondeada (`UISprite`) y márgenes internos pensados para un tirador (*Handle*); se resolvió eliminando el tirador, reseteando los márgenes de `Fill Area` a `0` y trabajando con rangos directos.
 * **Obsolescencia de `OverlapCircleNonAlloc`:** En Unity 6 el método emite advertencia de obsolescencia; se migró a `Physics2D.OverlapCircle` con `ContactFilter2D` manteniendo cero asignaciones de memoria.
+* **Bloqueo de lectura de ratón y alineación de cuadrícula:** En Unity 6 el nuevo paquete de entrada bloqueaba `Input.mousePosition`; se habilitó `Active Input Handling: Both` y se implementó redondeo por coordenadas (`SnapToGrid`) alineado con las baldosas del mapa (`Edit -> Snap All Axes`).
 
 ### Errores conocidos
 
@@ -381,25 +391,34 @@ Ningún error bloqueante conocido en la versión actual.
   * Reconstrucción de `MainCanvas` tras una eliminación accidental en la escena y conversión a Prefab de respaldo en `Assets/_Project/Prefabs/UI/MainCanvas.prefab` para evitar futuras pérdidas de configuración.
   * Creación de los paneles contenedores `Panel_LeftHUD` y `Panel_RightHUD` con estilo oscuro tipo cartel para mejorar el contraste y legibilidad de los contadores de vida, oro y oleadas sobre el terreno.
   * Actualización integral de las secciones técnicas y de diseño del GDD (secciones 7, 8, 9, 10, 12 y 15) reflejando la arquitectura actual del proyecto.
-  * Corrección de capas de renderizado (`Order in Layer`) y coordenada `Z = 0` entre Tilemaps y enemigos para evitar que las tropas queden ocultas bajo el terreno o el camino.
-  * Refactorización de `WaveManager.cs` incorporando la estructura serializable `EnemyGroup` para permitir oleadas mixtas deterministas con distintos tipos de enemigos, cadencias y pausas internas entre grupos.
+  * Corrección de capas de renderizado (`Sorting Layers`: `Default`, `Gameplay`, `UI_World`) y coordenada `Z = 0` para evitar que las tropas queden ocultas bajo las baldosas del terreno o el camino.
+  * Refactorización de `WaveManager.cs` incorporando grupos serializados (`EnemyGroup`) ejecutados mediante corrutinas concurrentes (`activeSpawnRoutines`) para intercalar distintos tipos de enemigos simultáneamente dentro de una misma oleada.
   * Creación de las variantes de enemigos `Enemy_Human_Fast` (explorador rápido de baja salud) y `Enemy_Human_Tank` (caballero blindado lento de alta resistencia y recompensa).
-  * Modificación de `WaveManager.cs` para ejecutar los grupos de enemigos (`EnemyGroup`) mediante corrutinas concurrentes sincronizadas con contador de rutinas activas (`activeSpawnRoutines`), permitiendo intercalar distintos tipos de enemigos simultáneamente en una misma oleada.
   * Ampliación de `BuildManager.cs` para soportar un catálogo serializado de torres (`availableTowers`), selección por índice (`SelectTowerByIndex`) y notificación mediante el evento `OnSelectedTowerChanged`.
   * Implementación de `TowerSelectorUI.cs` para gestionar de forma reactiva la barra inferior de selección de esbirros en `MainCanvas`, actualizando costes y resaltado visual sin consultas en `Update`.
   * Creación de dos nuevas variantes de torres y proyectiles en `Assets/_Project/Prefabs/Combat/`: `Tower_Fast` (largo alcance y alta cadencia) y `Tower_Heavy` (alto daño de impacto contra blindados).
   * Ajuste de recorte y pivote de sprites compuestos en el Sprite Editor (gólem pesado y lobo rápido) para corregir cortes laterales y descentrados.
-  * Implementación de `FreeBuildController.cs` y ampliación de `BuildManager.cs` (`BuildTowerAtPosition`) para permitir la colocación libre de torres en cualquier zona válida del terreno mediante validación física (`Physics2D.OverlapCircle`) sobre capas bloqueadas (`BlockedZone` y `Towers`).
-  * Incorporación de indicador visual dinámico bajo el cursor que muestra en tiempo real si la posición y el saldo permiten invocar la torre.
+  * Implementación de `FreeBuildController.cs` con ajuste automático a cuadrícula (`SnapToGrid`) y ampliación de `BuildManager.cs` (`BuildTowerAtPosition`) para permitir la colocación de torres encajadas en cualquier baldosa válida del terreno (`1x1` unidades) mediante validación física (`Physics2D.OverlapCircle`) sobre capas bloqueadas (`BlockedZone` y `Towers`).
+  * Alineación de todas las baldosas del mapa a coordenadas enteras (`Edit -> Snap All Axes`) e incorporación de indicador visual dinámico bajo el cursor que ilumina la casilla en verde o rojo según validez y saldo disponible.
 * **Problemas surgidos:**
-* Eliminación accidental del `MainCanvas` durante ajustes de escena, solucionado estandarizando su guardado como Prefab.
-* Las tropas quedaban renderizadas por debajo del Tilemap del suelo y del camino tras reorganizar el mapa; se solucionó ordenando los `Order in Layer` de los renderizadores y forzando `Z = 0` en el punto de aparición.
-* Los sprites de mayor tamaño (`32x32` o `48x32`) aparecían cortados o descentrados al haberse recortado en cuadrícula fija de `16x16`; se resolvió ajustando sus rectángulos y pivotes en el Sprite Editor.
+  * Eliminación accidental del `MainCanvas` durante ajustes de escena, solucionado estandarizando su guardado como Prefab.
+  * Las tropas quedaban renderizadas por debajo del suelo y del camino; se solucionó separando las capas `Default` y `Gameplay` y forzando `Z = 0` en el punto de aparición.
+  * Los sprites de mayor tamaño (`32x32` o `48x32`) aparecían cortados o descentrados al haberse recortado en cuadrícula fija de `16x16`; se resolvió ajustando sus rectángulos y pivotes en el Sprite Editor.
+  * El nuevo sistema de entrada de Unity 6 bloqueaba `Input.mousePosition` inicialmente, y las baldosas del mapa presentaban desfases decimales; se resolvió activando `Active Input Handling: Both`, encajando el mapa a la cuadrícula (`Snap All Axes`) e integrando `SnapToGrid` en `FreeBuildController.cs`.
 * **Decisiones de diseño:**
-* Se añaden fondos tipo estandarte/cartel bajo los textos del HUD superior para garantizar su lectura independientemente del color del terreno subyacente.
-* Se adopta un sistema de oleadas mixtas 100% prefijadas y deterministas (en lugar de aleatorias) para permitir al jugador aprender los patrones de ataque y planificar sus defensas de forma estratégica.
-* Se establece un triángulo táctico entre defensas (equilibrada, rápida de largo alcance y pesada de alto daño) para responder a los tres arquetipos de enemigos en las oleadas mixtas.
-* Se sustituyen los pedestales fijos (`TowerSlot`) por construcción libre en todo el terreno adyacente al camino (estilo *Bloons TD*), aumentando la libertad táctica y la agilidad de colocación.
+  * Se añaden fondos tipo estandarte/cartel bajo los textos del HUD superior para garantizar su lectura independientemente del color del terreno subyacente.
+  * Se adopta un sistema de oleadas mixtas 100% prefijadas y deterministas con grupos concurrentes para permitir al jugador aprender los patrones de ataque y planificar sus defensas de forma estratégica.
+  * Se establece un triángulo táctico entre defensas (equilibrada, rápida de largo alcance y pesada de alto daño) para responder a los tres arquetipos de enemigos en las oleadas mixtas.
+  * Se sustituyen los pedestales fijos (`TowerSlot`) por construcción libre con ajuste a cuadrícula (*Grid Snapping*) en todo el terreno adyacente al camino, combinando la libertad táctica de *Bloons TD* con la precisión visual de casillas.
+
+### 2026-11-17
+
+* **Qué se ha hecho:**
+  * Implementación de `RuneForgeManager.cs` bajo patrón Singleton para generar secuencias rúnicas aleatorias (`Q`, `W`, `E`, `R`) temporizadas, otorgar recursos extra al completarlas en `EconomyManager` y aplicar penalización de bloqueo de 2 segundos ante pulsaciones erróneas.
+  * Implementación de `RuneForgeUI.cs` para renderizar de forma reactiva (sin uso de `Update`) el panel lateral de runas, colores elementales, barra de tiempo y estados de bloqueo.
+  * Montaje del panel lateral `Panel_RuneForge` en `MainCanvas` y actualización del Prefab de interfaz.
+* **Problemas surgidos:** Desajuste inicial de centrado en las etiquetas `Text (TMP)` dentro de los contenedores de runas con `Horizontal Layout Group`, corregido estirando sus anclas al contenedor padre y centrando la alineación en TextMeshPro.
+* **Decisiones de diseño:** Si el temporizador de una secuencia expira sin que el jugador la complete, se genera una nueva secuencia sin bloquear el panel, reservando el bloqueo de 2 segundos exclusivamente para errores de pulsación activa (`Q-W-E-R`) para no penalizar al jugador mientras coloca torres con el ratón.
 
 ### AAAA-MM-DD
 
