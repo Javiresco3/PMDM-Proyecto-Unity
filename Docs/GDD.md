@@ -89,6 +89,7 @@ Defender el monolito arcano situado al final del sendero evitando que las tropas
 | **Mejora de atributos** | Incrementar daño, alcance o cadencia de una criatura invocada pagando maná. | Clic sobre unidad + interfaz | Nivel 2 |
 | **Habilidad activa: Nova de Hielo** | Congela y ralentiza a los enemigos en un radio determinado durante unos segundos. | Tecla 1 o Clic HUD + Clic en mapa | Nivel 2 |
 | **Habilidad activa: Tormenta Ígnea** | Daño masivo de fuego en área para despejar acumulaciones críticas de tropas. | Tecla 2 o Clic HUD + Clic en mapa | Nivel 3 |
+| **Mejora y venta de esbirros** | Seleccionar una torre colocada muestra su círculo de alcance, permite subirla hasta nivel 3 mejorando alcance, cadencia y daño, o venderla recuperando el 70% de los recursos invertidos. | Clic izquierdo sobre torre + HUD | Nivel 1 |
 
 ## 6. Controles
 
@@ -100,6 +101,7 @@ Defender el monolito arcano situado al final del sendero evitando que las tropas
 | **Activar Nova de Hielo (Nivel 2)** | `1` | Clic en icono del HUD + Clic en mapa |
 | **Activar Tormenta Ígnea (Nivel 3)** | `2` | Clic en icono del HUD + Clic en mapa |
 | **Pausa / Menú** | `Escape` / `P` | Clic en botón de pausa |
+| **Cancelar colocación / Deseleccionar torre** | `Escape` | Clic derecho o Clic fuera |
 
 ### Aprendizaje de controles
 
@@ -168,6 +170,7 @@ La interfaz de partida (`MainCanvas`, escalada a `1920x1080` mediante *Scale Wit
 * **Menú de Pausa (`Panel_Pause` / `PauseUI`):** Panel modal activable en cualquier momento de la partida mediante las teclas `Escape`, `P` o el botón del HUD; detiene la simulación (`Time.timeScale = 0`) y permite `Continuar`, `Reiniciar` el nivel o volver al `Menú Principal`.
 * **Panel de Victoria (`Panel_Victory`):** Pantalla modal oscura superpuesta al completar todas las oleadas; detiene la simulación (`Time.timeScale = 0`) y ofrece los botones `Volver a jugar` y `Menú Principal`.
 * **Panel de Derrota (`Panel_Defeat`):** Pantalla modal que se activa cuando la salud del Monolito llega a cero, bloqueando la interacción con el tablero y permitiendo reiniciar la partida o regresar al `Menú Principal`.
+* **Panel Inferior Izquierdo (`Panel_TowerInspector`):** Panel contextual (`TowerActionUI`) que se despliega al hacer clic sobre una torre ya construida, mostrando su nivel, estadísticas actuales, botón de mejora (reactivo al saldo disponible) y botón de venta con reembolso.
 
 ## 10. Dirección de arte
 
@@ -273,6 +276,9 @@ Cámara ortográfica fija encuadrando la totalidad del sendero, las casillas con
 | `RuneForgeUI.cs` | Interfaz reactiva del panel lateral de runas con colores elementales, progreso de secuencia y barra de temporizador sin consultas en `Update`. |
 | `PauseUI.cs` | Gestión reactiva del menú de pausa en partida (`Escape` / `P` / HUD) y botones de reanudación, reinicio y retorno al menú principal. |
 | `MainMenuUI.cs` | Controlador de la escena de Menú Principal (`MainMenu`) para carga de nivel, panel de controles y salida limpia de la aplicación. |
+| `TowerRangeIndicator.cs` | Renderizado del perímetro de alcance de la torre seleccionada mediante `LineRenderer` con buffer preasignado sin recolección de basura. |
+| `TowerSelectionManager.cs` | Gestor Singleton de selección de torres colocadas, coordinación del indicador de rango y ejecución de mejoras y ventas. |
+| `TowerActionUI.cs` | Panel contextual reactivo para mostrar estadísticas, mejorar atributos y vender esbirros colocados sin uso de `Update`. |
 
 ### Modificaciones y adaptaciones
 
@@ -439,8 +445,14 @@ Ningún error bloqueante conocido en la versión actual.
   * Implementación de `PauseUI.cs` para controlar de forma reactiva el panel de pausa en partida (`Panel_Pause`) y su botón de acceso en el HUD (`Btn_HudPause`).
   * Implementación de `MainMenuUI.cs` y creación de la escena `MainMenu.unity` con botones de jugar, panel de controles y salida, registrando ambas escenas en `Build Profiles`.
   * Revisión y depuración de `Docs/GDD.md` eliminando duplicados en la sección de HUD y actualizando el diagrama de flujo de pantallas.
-* **Problemas surgidos:** Ninguno.
-* **Decisiones de diseño:** Se centraliza el control de pausa en `GameManager` mediante máquina de estados para impedir que el menú de pausa se superponga a las pantallas de Victoria o Derrota y para bloquear automáticamente la interacción con el tablero y las runas mientras el juego está pausado.
+  * Ampliación de `Tower.cs` y `Projectile.cs` para soportar progresión de niveles (hasta nivel 3), escalado de alcance, cadencia y daño extra, cálculo de coste incremental de mejora y reembolso del 70% al vender.
+  * Implementación de `TowerRangeIndicator.cs` (`LineRenderer` con array preasignado) y `TowerSelectionManager.cs` para inspeccionar torres colocadas en el tablero.
+  * Migración de `FreeBuildController.cs` al nuevo `UnityEngine.InputSystem` (`Mouse.current`) e integración de selección de torres con clic izquierdo y cancelación con clic derecho o `Escape` (coordinado con `GameManager.cs`).
+  * Implementación de `TowerActionUI.cs` y montaje de `Panel_TowerInspector` en `MainCanvas` para gestionar mejoras y ventas de forma reactiva.
+* **Problemas surgidos:** Posible conflicto entre la tecla `Escape` para cerrar la inspección de una torre y `Escape` para abrir el menú de pausa; se resolvió dando prioridad a `TowerSelectionManager.DeselectTower()` en `GameManager.Update()`.
+* **Decisiones de diseño:**
+* Se centraliza el control de pausa en `GameManager` mediante máquina de estados para impedir que el menú de pausa se superponga a las pantallas de Victoria o Derrota y para bloquear automáticamente la interacción con el tablero y las runas mientras el juego está pausado.
+* Se adelanta la mecánica de mejora y venta de torres al Nivel 1 para enriquecer las decisiones tácticas del jugador con la economía ajustada por runas, devolviendo el 70% de la inversión total (coste base más mejoras) al vender una unidad.
 
 ### AAAA-MM-DD
 

@@ -60,10 +60,26 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        // Lectura mediante Input System de Unity 6 (teclas Escape o P)
         Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && (keyboard.escapeKey.wasPressedThisFrame || keyboard.pKey.wasPressedThisFrame))
+        if (keyboard == null)
         {
+            return;
+        }
+
+        if (keyboard.pKey.wasPressedThisFrame)
+        {
+            TogglePause();
+            return;
+        }
+
+        if (keyboard.escapeKey.wasPressedThisFrame)
+        {
+            if (currentState == GameState.Playing && TowerSelectionManager.Instance != null && TowerSelectionManager.Instance.HasSelection)
+            {
+                TowerSelectionManager.Instance.DeselectTower();
+                return;
+            }
+
             TogglePause();
         }
     }

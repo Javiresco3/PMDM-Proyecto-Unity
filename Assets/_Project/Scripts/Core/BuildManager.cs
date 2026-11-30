@@ -75,6 +75,9 @@ public class BuildManager : MonoBehaviour
         }
     }
 
+    public TowerBlueprint[] AvailableTowers => availableTowers;
+    public int SelectedTowerIndex => selectedTowerIndex;
+
     public bool HasEnoughGold()
     {
         if (!CanBuild || EconomyManager.Instance == null)
@@ -93,29 +96,30 @@ public class BuildManager : MonoBehaviour
         }
 
         selectedTowerIndex = index;
+
+        if (TowerSelectionManager.Instance != null)
+        {
+            TowerSelectionManager.Instance.DeselectTower();
+        }
+
         OnSelectedTowerChanged?.Invoke(selectedTowerIndex);
     }
 
     public bool BuildTowerOn(TowerSlot slot)
     {
-        if (slot == null || slot.IsOccupied || !CanBuild)
-        {
-            return false;
-        }
-
-        if (EconomyManager.Instance == null)
+        if (slot == null || slot.IsOccupied || !CanBuild || EconomyManager.Instance == null)
         {
             return false;
         }
 
         TowerBlueprint current = SelectedTower;
-
         if (!EconomyManager.Instance.SpendGold(current.Cost))
         {
             return false;
         }
 
         Tower newTower = Instantiate(current.TowerPrefab, slot.GetBuildPosition(), Quaternion.identity, towersContainer);
+        newTower.InitializeCost(current.Cost);
         slot.SetOccupied(newTower);
         OnTowerBuilt?.Invoke(newTower, slot);
 
@@ -130,18 +134,15 @@ public class BuildManager : MonoBehaviour
         }
 
         TowerBlueprint current = SelectedTower;
-
         if (!EconomyManager.Instance.SpendGold(current.Cost))
         {
             return false;
         }
 
         Tower newTower = Instantiate(current.TowerPrefab, buildPosition, Quaternion.identity, towersContainer);
+        newTower.InitializeCost(current.Cost);
         OnTowerBuilt?.Invoke(newTower, null);
 
         return true;
     }
-
-    public TowerBlueprint[] AvailableTowers => availableTowers;
-    public int SelectedTowerIndex => selectedTowerIndex;
 }

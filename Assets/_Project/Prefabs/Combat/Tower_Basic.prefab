@@ -138,13 +138,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7179f3ab93b7e1343af452b625c1b3a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tower
+  towerDisplayName: "Esbirro B\xE1sico"
+  baseCost: 50
+  sellRefundRatio: 0.7
   attackRange: 2.6
+  fireRate: 1
+  projectilePrefab: {fileID: 3411295740005125646, guid: 33e03b69192ad2040a2f855b3161c7c6, type: 3}
+  firePoint: {fileID: 2122477972967646091}
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
-  projectilePrefab: {fileID: 3411295740005125646, guid: 33e03b69192ad2040a2f855b3161c7c6, type: 3}
-  firePoint: {fileID: 2122477972967646091}
-  fireRate: 1
+  maxLevel: 3
+  upgradeBaseCost: 40
+  upgradeCostMultiplier: 1.5
+  rangeBonusPerLevel: 0.35
+  fireRateBonusPerLevel: 0.25
+  damageBonusPerLevel: 1
 --- !u!58 &569486124926921306
 CircleCollider2D:
   m_ObjectHideFlags: 0

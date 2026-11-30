@@ -138,13 +138,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7179f3ab93b7e1343af452b625c1b3a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tower
+  towerDisplayName: Esbirro Cazador
+  baseCost: 80
+  sellRefundRatio: 0.7
   attackRange: 3.3
+  fireRate: 2
+  projectilePrefab: {fileID: 3411295740005125646, guid: 9482856715e4eb643a15271bf63f96f1, type: 3}
+  firePoint: {fileID: 2122477972967646091}
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
-  projectilePrefab: {fileID: 3411295740005125646, guid: 9482856715e4eb643a15271bf63f96f1, type: 3}
-  firePoint: {fileID: 2122477972967646091}
-  fireRate: 2
+  maxLevel: 3
+  upgradeBaseCost: 60
+  upgradeCostMultiplier: 1.5
+  rangeBonusPerLevel: 0.45
+  fireRateBonusPerLevel: 0.4
+  damageBonusPerLevel: 1
 --- !u!58 &-6225528766938647876
 CircleCollider2D:
   m_ObjectHideFlags: 0

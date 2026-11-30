@@ -1,24 +1,25 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D))]
 public class Projectile : MonoBehaviour
 {
-    [Header("Configuración de Vuelo")]
-    [SerializeField] private float speed = 8f;
-    [SerializeField] private float hitDistance = 0.15f;
-    [SerializeField] private float maxLifetime = 5f;
-
-    [Header("Combate")]
+    [Header("Estadísticas Base")]
+    [SerializeField] private float speed = 10f;
     [SerializeField] private int damage = 1;
+    [SerializeField] private float hitDistance = 0.15f;
 
+    private Rigidbody2D rb;
     private Transform target;
-    private float lifeTimer = 0f;
+    private int totalDamage;
 
-    public void Seek(Transform newTarget)
+    private void Awake()
     {
-        target = newTarget;
+        rb = GetComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Kinematic;
+        totalDamage = damage;
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         if (target == null)
         {
@@ -26,34 +27,32 @@ public class Projectile : MonoBehaviour
             return;
         }
 
-        lifeTimer += Time.deltaTime;
-        if (lifeTimer >= maxLifetime)
-        {
-            Destroy(gameObject);
-            return;
-        }
+        Vector2 currentPos = rb.position;
+        Vector2 targetPos = target.position;
+        Vector2 nextPos = Vector2.MoveTowards(currentPos, targetPos, speed * Time.fixedDeltaTime);
+        rb.MovePosition(nextPos);
 
-        transform.position = Vector3.MoveTowards(
-            transform.position,
-            target.position,
-            speed * Time.deltaTime
-        );
-
-        if (Vector3.Distance(transform.position, target.position) <= hitDistance)
+        if (Vector2.Distance(nextPos, targetPos) <= hitDistance)
         {
             HitTarget();
         }
     }
 
+    public void SetTarget(Transform newTarget)
+    {
+        target = newTarget;
+    }
+
+    public void AddBonusDamage(int bonusDamage)
+    {
+        totalDamage = Mathf.Max(1, damage + bonusDamage);
+    }
+
     private void HitTarget()
     {
-        // Cacheo en momento de impacto (evento único, nunca en bucle Update)
-        EnemyHealth enemyHealth = target.GetComponent<EnemyHealth>();
-        
-        // Comprobación explícita de nulidad sin operador '?.' (cumple con Unity Object)
-        if (enemyHealth != null)
+        if (target != null && target.TryGetComponent(out EnemyHealth enemyHealth))
         {
-            enemyHealth.TakeDamage(damage);
+            enemyHealth.TakeDamage(totalDamage);
         }
 
         Destroy(gameObject);
