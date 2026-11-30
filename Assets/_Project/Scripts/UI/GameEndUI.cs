@@ -7,9 +7,13 @@ public class GameEndUI : MonoBehaviour
     [SerializeField] private GameObject victoryPanel;
     [SerializeField] private GameObject defeatPanel;
 
-    [Header("Botones de Reinicio")]
+    [Header("Botones de Victoria")]
     [SerializeField] private Button victoryRestartButton;
+    [SerializeField] private Button victoryMenuButton;
+
+    [Header("Botones de Derrota")]
     [SerializeField] private Button defeatRestartButton;
+    [SerializeField] private Button defeatMenuButton;
 
     [Header("Referencias")]
     [SerializeField] private GameManager gameManager;
@@ -33,9 +37,19 @@ public class GameEndUI : MonoBehaviour
             victoryRestartButton.onClick.AddListener(HandleRestartClicked);
         }
 
+        if (victoryMenuButton != null)
+        {
+            victoryMenuButton.onClick.AddListener(HandleMainMenuClicked);
+        }
+
         if (defeatRestartButton != null)
         {
             defeatRestartButton.onClick.AddListener(HandleRestartClicked);
+        }
+
+        if (defeatMenuButton != null)
+        {
+            defeatMenuButton.onClick.AddListener(HandleMainMenuClicked);
         }
     }
 
@@ -58,9 +72,19 @@ public class GameEndUI : MonoBehaviour
             victoryRestartButton.onClick.RemoveListener(HandleRestartClicked);
         }
 
+        if (victoryMenuButton != null)
+        {
+            victoryMenuButton.onClick.RemoveListener(HandleMainMenuClicked);
+        }
+
         if (defeatRestartButton != null)
         {
             defeatRestartButton.onClick.RemoveListener(HandleRestartClicked);
+        }
+
+        if (defeatMenuButton != null)
+        {
+            defeatMenuButton.onClick.RemoveListener(HandleMainMenuClicked);
         }
     }
 
@@ -123,6 +147,18 @@ public class GameEndUI : MonoBehaviour
         else if (GameManager.Instance != null)
         {
             GameManager.Instance.RestartGame();
+        }
+    }
+
+    private void HandleMainMenuClicked()
+    {
+        if (gameManager != null)
+        {
+            gameManager.LoadMainMenu();
+        }
+        else if (GameManager.Instance != null)
+        {
+            GameManager.Instance.LoadMainMenu();
         }
     }
 }

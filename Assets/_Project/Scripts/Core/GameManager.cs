@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
@@ -9,6 +10,7 @@ public class GameManager : MonoBehaviour
     public enum GameState
     {
         Playing,
+        Paused,
         Victory,
         Defeat
     }
@@ -17,7 +19,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] private BaseHealth baseHealth;
     [SerializeField] private WaveManager waveManager;
 
-    [Header("Configuración")]
+    [Header("Configuración de Escenas y Fin")]
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
     [SerializeField] private bool pauseOnGameEnd = true;
 
     private GameState currentState = GameState.Playing;
@@ -25,6 +28,7 @@ public class GameManager : MonoBehaviour
 
     public event Action OnVictory;
     public event Action OnDefeat;
+    public event Action<bool> OnPauseChanged;
 
     private void Awake()
     {
@@ -54,6 +58,16 @@ public class GameManager : MonoBehaviour
         SubscribeToEvents();
     }
 
+    private void Update()
+    {
+        // Lectura mediante Input System de Unity 6 (teclas Escape o P)
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && (keyboard.escapeKey.wasPressedThisFrame || keyboard.pKey.wasPressedThisFrame))
+        {
+            TogglePause();
+        }
+    }
+
     private void OnDestroy()
     {
         UnsubscribeFromEvents();
@@ -64,6 +78,92 @@ public class GameManager : MonoBehaviour
             Instance = null;
         }
     }
+
+    public void TogglePause()
+    {
+        if (currentState == GameState.Playing)
+        {
+            PauseGame();
+        }
+        else if (currentState == GameState.Paused)
+        {
+            ResumeGame();
+        }
+    }
+
+    public void PauseGame()
+    {
+        if (currentState != GameState.Playing)
+        {
+            return;
+        }
+
+        currentState = GameState.Paused;
+        Time.timeScale = 0f;
+        OnPauseChanged?.Invoke(true);
+    }
+
+    public void ResumeGame()
+    {
+        if (currentState != GameState.Paused)
+        {
+            return;
+        }
+
+        currentState = GameState.Playing;
+        Time.timeScale = 1f;
+        OnPauseChanged?.Invoke(false);
+    }
+
+    public void TriggerVictory()
+    {
+        if (currentState != GameState.Playing)
+        {
+            return;
+        }
+
+        currentState = GameState.Victory;
+
+        if (pauseOnGameEnd)
+        {
+            Time.timeScale = 0f;
+        }
+
+        OnVictory?.Invoke();
+    }
+
+    public void TriggerDefeat()
+    {
+        if (currentState != GameState.Playing)
+        {
+            return;
+        }
+
+        currentState = GameState.Defeat;
+
+        if (pauseOnGameEnd)
+        {
+            Time.timeScale = 0f;
+        }
+
+        OnDefeat?.Invoke();
+    }
+
+    public void RestartGame()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void LoadMainMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(mainMenuSceneName);
+    }
+
+    public GameState CurrentState => currentState;
+    public bool IsPaused => currentState == GameState.Paused;
+    public bool IsGameOver => currentState != GameState.Playing;
 
     private void SubscribeToEvents()
     {
@@ -117,47 +217,4 @@ public class GameManager : MonoBehaviour
     {
         TriggerVictory();
     }
-
-    public void TriggerVictory()
-    {
-        if (currentState != GameState.Playing)
-        {
-            return;
-        }
-
-        currentState = GameState.Victory;
-
-        if (pauseOnGameEnd)
-        {
-            Time.timeScale = 0f;
-        }
-
-        OnVictory?.Invoke();
-    }
-
-    public void TriggerDefeat()
-    {
-        if (currentState != GameState.Playing)
-        {
-            return;
-        }
-
-        currentState = GameState.Defeat;
-
-        if (pauseOnGameEnd)
-        {
-            Time.timeScale = 0f;
-        }
-
-        OnDefeat?.Invoke();
-    }
-
-    public void RestartGame()
-    {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
-
-    public GameState CurrentState => currentState;
-    public bool IsGameOver => currentState != GameState.Playing;
 }

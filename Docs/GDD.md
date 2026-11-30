@@ -150,23 +150,24 @@ En el Nivel 1 se introduce un panel interactivo visible a la derecha con las tec
 
 ### Diagrama de flujo
 
-`Inicio de Nivel (Cuenta atrás 5s)` $\rightarrow$ `Oleada en curso (Combate, Forja de Runas e Invocación)` $\rightarrow$ `Descanso entre oleadas (5s)` $\rightarrow$ `Fin de partida (Panel Victoria o Panel Derrota)` $\rightarrow$ `Reinicio de escena`
+`Menú Principal (MainMenu)` $\rightarrow$ `Inicio de Nivel (Cuenta atrás 4s)` $\rightarrow$ `Oleada en curso (Combate, Forja de Runas e Invocación)` $\leftrightarrow$ `Menú de Pausa (Escape / P)` $\rightarrow$ `Descanso entre oleadas (4s)` $\rightarrow$ `Fin de partida (Panel Victoria o Panel Derrota)` $\rightarrow$ `Reinicio de nivel o vuelta a MainMenu`
 
 ### HUD
 
 La interfaz de partida (`MainCanvas`, escalada a `1920x1080` mediante *Scale With Screen Size*) utiliza paneles oscuros tipo cartel para garantizar la legibilidad sobre el terreno:
 
-* **Panel Superior Izquierdo (`Panel_LeftHUD`):** Muestra los puntos de vida restantes del Monolito (`Txt_BaseHealth`) y el saldo de recursos disponibles (`Txt_Gold`).
+* **Panel Superior Izquierdo (`Panel_LeftHUD`):** Muestra los puntos de vida restantes del Monolito (`Txt_BaseHealth`) y el saldo de recursos disponibles (`Txt_Gold`), acompañado del botón de acceso rápido a pausa (`Btn_HudPause`).
 * **Panel Superior Derecho (`Panel_RightHUD`):** Muestra la cuenta atrás previa a cada asalto y el progreso de rondas (`Txt_Wave`).
-* **Panel Inferior Central (`Panel_BottomHUD`):** Barra de selección con botones interactivos (`TowerSelectorUI`) para elegir entre los tres tipos de defensas (`Básico`, `Cazador`, `Tótem`), mostrando su coste en recursos y resaltando en verde la selección activa.
-* **Panel Lateral Derecho (`Panel_RuneForge`):** Interfaz reactiva de la Forja de Runas (`RuneForgeUI`) que muestra la secuencia activa de 4 teclas (`Q`, `W`, `E`, `R`) con códigos de color elemental, barra de tiempo restante y aviso de bloqueo de 2 segundos ante pulsaciones erróneas.
-* **Interfaz en Espacio de Mundo (*World Space*):** Cada enemigo incorpora sobre su cabeza un `Canvas` local con un `Slider` de salud bicolor (verde/rojo) que se actualiza reactivamente al recibir daño.
 * **Panel Superior-Medio Derecho (`Panel_RuneForge`):** Situado en el lateral derecho justo debajo del contador de oleadas (`Panel_RightHUD`) para mantener despejada la zona central derecha donde se ubica el Monolito. Muestra la secuencia activa de 4 teclas (`Q`, `W`, `E`, `R`) con códigos de color elemental, barra de tiempo restante y aviso de bloqueo de 2.5 segundos ante pulsaciones erróneas.
+* **Panel Inferior Central (`Panel_BottomHUD`):** Barra de selección con botones interactivos (`TowerSelectorUI`) para elegir entre los tres tipos de defensas (`Básico`, `Cazador`, `Tótem`), mostrando su coste en recursos y resaltando en verde la selección activa.
+* **Interfaz en Espacio de Mundo (*World Space*):** Cada enemigo incorpora sobre su cabeza un `Canvas` local con un `Slider` de salud bicolor (verde/rojo) que se actualiza reactivamente al recibir daño.
 
 ### Menús
 
-* **Panel de Victoria (`Panel_Victory`):** Pantalla modal oscura superpuesta al completar todas las oleadas; detiene la simulación (`Time.timeScale = 0`) y ofrece el botón `Volver a jugar` para reiniciar la escena.
-* **Panel de Derrota (`Panel_Defeat`):** Pantalla modal que se activa cuando la salud del Monolito llega a cero, bloqueando la interacción con el tablero y permitiendo reiniciar la partida.
+* **Menú Principal (`MainMenu.unity` / `MainMenuUI`):** Escena inicial del juego con el título de la obra, acceso directo al Nivel 1 (`Jugar`), panel informativo de controles (`Controles`) y cierre de aplicación (`Salir`).
+* **Menú de Pausa (`Panel_Pause` / `PauseUI`):** Panel modal activable en cualquier momento de la partida mediante las teclas `Escape`, `P` o el botón del HUD; detiene la simulación (`Time.timeScale = 0`) y permite `Continuar`, `Reiniciar` el nivel o volver al `Menú Principal`.
+* **Panel de Victoria (`Panel_Victory`):** Pantalla modal oscura superpuesta al completar todas las oleadas; detiene la simulación (`Time.timeScale = 0`) y ofrece los botones `Volver a jugar` y `Menú Principal`.
+* **Panel de Derrota (`Panel_Defeat`):** Pantalla modal que se activa cuando la salud del Monolito llega a cero, bloqueando la interacción con el tablero y permitiendo reiniciar la partida o regresar al `Menú Principal`.
 
 ## 10. Dirección de arte
 
@@ -270,6 +271,8 @@ Cámara ortográfica fija encuadrando la totalidad del sendero, las casillas con
 | `GameEndUI.cs` | Activación reactiva de los paneles de Victoria y Derrota y vinculación limpia de botones de reinicio. |
 | `RuneForgeManager.cs` | Gestor de la mecánica diferencial de Forja de Runas (`Q-W-E-R`), temporizador de secuencia, bloqueo por fallo y recompensa de recursos. |
 | `RuneForgeUI.cs` | Interfaz reactiva del panel lateral de runas con colores elementales, progreso de secuencia y barra de temporizador sin consultas en `Update`. |
+| `PauseUI.cs` | Gestión reactiva del menú de pausa en partida (`Escape` / `P` / HUD) y botones de reanudación, reinicio y retorno al menú principal. |
+| `MainMenuUI.cs` | Controlador de la escena de Menú Principal (`MainMenu`) para carga de nivel, panel de controles y salida limpia de la aplicación. |
 
 ### Modificaciones y adaptaciones
 
@@ -386,7 +389,7 @@ Ningún error bloqueante conocido en la versión actual.
   * Se ha implementado feedback cromático al pasar el cursor sobre cada casilla (verde si hay oro suficiente, rojo si falta oro) y bloqueo contra clics atravesando la interfaz de usuario (`IsPointerOverGameObject`).
   * Al alcanzarse la victoria o la derrota se pausa la simulación (`Time.timeScale = 0f`) y se bloquean los clics sobre las casillas del mapa, restableciendo la escala de tiempo de forma segura al reiniciar la escena.
 
-  ### 2026-11-16
+### 2026-11-16
 
 * **Qué se ha hecho:**
   * Reconstrucción de `MainCanvas` tras una eliminación accidental en la escena y conversión a Prefab de respaldo en `Assets/_Project/Prefabs/UI/MainCanvas.prefab` para evitar futuras pérdidas de configuración.
@@ -427,6 +430,17 @@ Ningún error bloqueante conocido en la versión actual.
   * Si el temporizador de una secuencia rúnica expira sin completarse, se genera una nueva secuencia sin bloquear el panel, reservando el bloqueo de 2.5 segundos exclusivamente para fallos de pulsación activa (`Q-W-E-R`).
   * En las oleadas avanzadas, los caballeros pesados salen en primer lugar (`Delay 0`) para absorber el fuego de las torres con *Target Lock* mientras los exploradores rápidos los alcanzan y adelantan en la zona central del recorrido.
   * Se reducen las recompensas económicas por baja (`5`, `4` y `15`) para que la resolución activa de runas sea indispensable para financiar las defensas de la oleada final.
+
+### 2026-11-30
+
+* **Qué se ha hecho:**
+  * Ampliación de `GameManager.cs` incorporando el estado `Paused`, lectura de teclas `Escape` y `P` mediante `UnityEngine.InputSystem.Keyboard`, evento `OnPauseChanged` y carga segura de la escena `MainMenu` restableciendo `Time.timeScale`.
+  * Actualización de `GameEndUI.cs` para integrar botones de retorno al `Menú Principal` tanto en `Panel_Victory` como en `Panel_Defeat`.
+  * Implementación de `PauseUI.cs` para controlar de forma reactiva el panel de pausa en partida (`Panel_Pause`) y su botón de acceso en el HUD (`Btn_HudPause`).
+  * Implementación de `MainMenuUI.cs` y creación de la escena `MainMenu.unity` con botones de jugar, panel de controles y salida, registrando ambas escenas en `Build Profiles`.
+  * Revisión y depuración de `Docs/GDD.md` eliminando duplicados en la sección de HUD y actualizando el diagrama de flujo de pantallas.
+* **Problemas surgidos:** Ninguno.
+* **Decisiones de diseño:** Se centraliza el control de pausa en `GameManager` mediante máquina de estados para impedir que el menú de pausa se superponga a las pantallas de Victoria o Derrota y para bloquear automáticamente la interacción con el tablero y las runas mientras el juego está pausado.
 
 ### AAAA-MM-DD
 
