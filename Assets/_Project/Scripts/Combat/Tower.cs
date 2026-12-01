@@ -22,6 +22,12 @@ public class Tower : MonoBehaviour
     [SerializeField] private float fireRateBonusPerLevel = 0.25f;
     [SerializeField] private int damageBonusPerLevel = 1;
 
+    [Header("Visual y Animación")]
+    [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private bool spriteFacesRight = true;
+    [SerializeField] private Animator animator;
+    [SerializeField] private string attackTriggerName = "Attack";
+
     private ContactFilter2D enemyFilter;
     private readonly Collider2D[] hitBuffer = new Collider2D[16];
     private Transform currentTarget;
@@ -29,9 +35,21 @@ public class Tower : MonoBehaviour
     private int currentLevel = 1;
     private int bonusDamage = 0;
     private int totalInvestedGold = 0;
+    private int attackTriggerHash;
 
     private void Awake()
     {
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
+
+        if (animator == null)
+        {
+            animator = GetComponentInChildren<Animator>();
+        }
+
+        attackTriggerHash = Animator.StringToHash(attackTriggerName);
         totalInvestedGold = baseCost;
         ConfigureFilter();
     }
@@ -55,10 +73,15 @@ public class Tower : MonoBehaviour
 
         UpdateTarget();
 
-        if (currentTarget != null && fireCooldown <= 0f)
+        if (currentTarget != null)
         {
-            Shoot();
-            fireCooldown = fireRate > 0f ? (1f / fireRate) : 1f;
+            FaceTarget(currentTarget.position);
+
+            if (fireCooldown <= 0f)
+            {
+                Shoot();
+                fireCooldown = fireRate > 0f ? (1f / fireRate) : 1f;
+            }
         }
     }
 
@@ -157,11 +180,35 @@ public class Tower : MonoBehaviour
         currentTarget = nearestEnemy;
     }
 
+    private void FaceTarget(Vector3 targetPosition)
+    {
+        if (spriteRenderer == null)
+        {
+            return;
+        }
+
+        float deltaX = targetPosition.x - transform.position.x;
+
+        // Evita parpadeos si el enemigo está justo en la misma vertical
+        if (Mathf.Abs(deltaX) < 0.05f)
+        {
+            return;
+        }
+
+        bool targetIsToTheLeft = deltaX < 0f;
+        spriteRenderer.flipX = spriteFacesRight ? targetIsToTheLeft : !targetIsToTheLeft;
+    }
+
     private void Shoot()
     {
         if (projectilePrefab == null || currentTarget == null)
         {
             return;
+        }
+
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            animator.SetTrigger(attackTriggerHash);
         }
 
         Vector3 spawnPos = firePoint != null ? firePoint.position : transform.position;

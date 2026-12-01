@@ -210,8 +210,10 @@ Todos los paquetes gráficos seleccionados comparten la misma cuadrícula base d
 
 ### Efectos visuales y partículas
 
+* Efectos visuales procedentes de *Pixel Magic Sprite Effects* (`TimedEffect`): sello de invocación oscuro animado fotograma a fotograma (`VFX_SummonDark` mediante `Animator`) al desplegar esbirros, e impactos elementales diferenciados por tipo de ataque (`VFX_HitFire`, `VFX_HitArcane` y `VFX_HitRock`) que acompañan al enemigo golpeado a la altura del torso.
 * Proyectiles diferenciados por rol (`Projectile_Magic`, `Projectile_Fast` y `Projectile_Heavy`) que persiguen dinámicamente la posición del objetivo fijado hasta impactar.
 * Barras de vida flotantes por enemigo con actualización instantánea al recibir cada golpe.
+* Textos flotantes en espacio de mundo (`FloatingText` / `GameFeelManager`):** Retroalimentación textual ascendente con desvanecimiento suave al abatir enemigos (`+5`, `+4`, `+15`), al canalizar secuencias rúnicas (`+8 Recursos`) sobre el Monolito y al subir de nivel una torre (`¡Nivel 2!`, `¡Nivel 3!`).
 
 ### Iluminación
 
@@ -223,9 +225,11 @@ Cámara ortográfica fija encuadrando la totalidad del sendero, las casillas con
 
 ### Técnicas de game feel
 
+* **Parpadeo reactivo de daño (`EnemyHitFlash`):** Cada impacto reduce la salud del enemigo y tiñe brevemente su sprite (`0.08s`) para confirmar visualmente el golpe sin depender exclusivamente del audio.
+* **Textos flotantes en espacio de mundo (`FloatingText` / `GameFeelManager`):** Retroalimentación textual ascendente con desvanecimiento suave sobre el Monolito al canalizar secuencias rúnicas (`+8 Recursos`) y sobre las torres al subir de nivel (`¡Nivel 2!`, `¡Nivel 3!`).
 * **Previsualización cromática en cuadrícula:** Al desplazar el cursor sobre el terreno (`FreeBuildController`), un indicador visual se encaja automáticamente en la baldosa (`1x1`) bajo el ratón y se tiñe de verde si la casilla está libre y hay recursos suficientes, o de rojo si está ocupada, pertenece al camino o falta saldo.
-* **Feedback de Forja de Runas:** Cada pulsación correcta oscurece el nodo rúnico completado, el éxito otorga recursos inmediatos con confirmación textual y el fallo tiñe de rojo las casillas durante los 2 segundos de bloqueo.
-* **Fijación de objetivo (*Target Lock*) y orientación:** Las torres mantienen el foco sobre un mismo enemigo hasta abatirlo o hasta que abandona su radio de alcance, mientras los enemigos voltean su sprite (`flipX`) según el sentido de marcha en cada tramo.
+* **Feedback de Forja de Runas:** Cada pulsación correcta oscurece el nodo rúnico completado, el éxito otorga recursos inmediatos y el fallo tiñe de rojo las casillas durante los 2.5 segundos de bloqueo.
+* **Fijación de objetivo (*Target Lock*) y orientación:** Las torres mantienen el foco sobre un mismo enemigo hasta abatirlo o hasta que abandona su radio de alcance, volteando su sprite horizontalmente (`flipX`) hacia el objetivo al igual que los enemigos según su sentido de marcha.
 
 ## 13. Recursos de terceros
 
@@ -279,6 +283,10 @@ Cámara ortográfica fija encuadrando la totalidad del sendero, las casillas con
 | `TowerRangeIndicator.cs` | Renderizado del perímetro de alcance de la torre seleccionada mediante `LineRenderer` con buffer preasignado sin recolección de basura. |
 | `TowerSelectionManager.cs` | Gestor Singleton de selección de torres colocadas, coordinación del indicador de rango y ejecución de mejoras y ventas. |
 | `TowerActionUI.cs` | Panel contextual reactivo para mostrar estadísticas, mejorar atributos y vender esbirros colocados sin uso de `Update`. |
+| `TimedEffect.cs` | Autodestrucción temporizada de efectos visuales mágicos instanciados sin consumo en `Update`. |
+| `EnemyHitFlash.cs` | Parpadeo reactivo del sprite enemigo al recibir daño mediante corrutina con `WaitForSeconds` cacheado. |
+| `FloatingText.cs` | Animación ascendente y desvanecimiento progresivo de textos informativos en espacio de mundo (*World Space*). |
+| `GameFeelManager.cs` | Orquestador desacoplado de partículas de invocación y textos flotantes suscrito a eventos de construcción, mejora y runas. |
 
 ### Modificaciones y adaptaciones
 
@@ -314,6 +322,8 @@ Todo el contenido propio del desarrollo se centraliza bajo `Assets/_Project/` or
 No se requiere persistencia en disco entre sesiones para el prototipo actual; el estado de la partida se reinicia limpiamente mediante `SceneManager.LoadScene`.
 
 ### Problemas técnicos y soluciones
+
+* **Oclusión bidireccional entre torres y enemigos (Y-Sorting):** Al usar una capa fija superior para las torres, los enemigos que pasaban por debajo quedaban ocultos tras la base de la torre. Se solucionó configurando `Transparency Sort Mode: Custom Axis (0, 1, 0)` en el asset `Renderer2D` de URP e igualando el `Order in Layer` (`2`) en la capa `Gameplay` para torres, enemigos y el Monolito.
 
 * **Superposición de renderizado entre escenario y personajes:** Los enemigos quedaban ocultos bajo las baldosas del camino; se resolvió definiendo las capas de ordenación `Default` (terreno) y `Gameplay` (entidades dinámicas) y forzando `Z = 0` en el punto de aparición.
 * **Deformación del componente Slider en barras de vida y temporizadores:** Unity aplica por defecto una textura redondeada (`UISprite`) y márgenes internos pensados para un tirador (*Handle*); se resolvió eliminando el tirador, reseteando los márgenes de `Fill Area` a `0` y trabajando con rangos directos.
@@ -453,6 +463,18 @@ Ningún error bloqueante conocido en la versión actual.
 * **Decisiones de diseño:**
 * Se centraliza el control de pausa en `GameManager` mediante máquina de estados para impedir que el menú de pausa se superponga a las pantallas de Victoria o Derrota y para bloquear automáticamente la interacción con el tablero y las runas mientras el juego está pausado.
 * Se adelanta la mecánica de mejora y venta de torres al Nivel 1 para enriquecer las decisiones tácticas del jugador con la economía ajustada por runas, devolviendo el 70% de la inversión total (coste base más mejoras) al vender una unidad.
+
+### 2026-12-01
+
+* **Qué se ha hecho:**
+  * Implementación de `TimedEffect.cs` y ampliación de `Projectile.cs` para instanciar destellos mágicos de impacto (`VFX_HitMagic`) procedentes de *Pixel Magic Sprite Effects*.
+  * Implementación de `EnemyHitFlash.cs` en los prefabs de enemigos para generar parpadeo visual al recibir daño reutilizando un `WaitForSeconds` cacheado.
+  * Implementación de `FloatingText.cs` y `GameFeelManager.cs`, junto al prefab en espacio de mundo `FloatingTextPopup` y el efecto de invocación `VFX_SummonDark`, para proporcionar feedback visual al construir, mejorar torres y completar secuencias rúnicas.
+  * Ampliación de `TimedEffect.cs` y `Projectile.cs` para que los efectos de impacto sigan el desplazamiento del enemigo golpeado (`followTarget`) centrados en el torso (`followOffset`), y creación de animación fotograma a fotograma (`Animator` sin bucle) para el efecto de invocación `VFX_SummonDark`.
+  * Actualización de `Tower.cs` para orientar horizontalmente (`flipX`) a los esbirros hacia su objetivo activo y soporte preparado para animaciones de ataque.
+  * Actualización de las secciones 12, 14 y 16 de `Docs/GDD.md`.
+* **Problemas surgidos:** Oclusión bidireccional entre torres y enemigos (Y-Sorting):** Al usar una capa fija superior para las torres, los enemigos que pasaban por debajo quedaban ocultos tras la base de la torre. Se solucionó configurando `Transparency Sort Mode: Custom Axis (0, 1, 0)` en el asset `Renderer2D` de URP e igualando el `Order in Layer` (`2`) en la capa `Gameplay` para torres, enemigos y el Monolito.
+* **Decisiones de diseño:** Se completan todos los sistemas transversales de *game feel* en la escena y prefabs del Nivel 1 antes de duplicar la estructura base hacia los Niveles 2 y 3, evitando duplicar configuración manual en múltiples escenas.
 
 ### AAAA-MM-DD
 

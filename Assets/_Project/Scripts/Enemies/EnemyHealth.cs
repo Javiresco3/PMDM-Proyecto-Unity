@@ -12,6 +12,7 @@ public class EnemyHealth : MonoBehaviour
     private int currentHealth;
 
     public event Action<int, int> OnHealthChanged;
+    public static event Action<Vector3, int> OnAnyEnemyKilled;
     public event Action OnDeath;
 
     private void Awake()
@@ -39,9 +40,14 @@ public class EnemyHealth : MonoBehaviour
         {
             OnDeath?.Invoke();
 
-            if (EconomyManager.Instance != null)
+            if (goldReward > 0)
             {
-                EconomyManager.Instance.AddGold(goldReward);
+                if (EconomyManager.Instance != null)
+                {
+                    EconomyManager.Instance.AddGold(goldReward);
+                }
+
+                OnAnyEnemyKilled?.Invoke(transform.position, goldReward);
             }
 
             if (WaveManager.Instance != null)

@@ -81,7 +81,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -829422109
   m_SortingLayer: 1
-  m_SortingOrder: 4
+  m_SortingOrder: 5
   m_MaskInteraction: 0
   m_Sprite: {fileID: -3736445129901589777, guid: 42b0be316b5aa2d479476063a3a260c2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -109,6 +109,7 @@ MonoBehaviour:
   speed: 10
   damage: 1
   hitDistance: 0.15
+  hitEffectPrefab: {fileID: 8995442405325879348, guid: 3f9edbb6e9e84a048929c56e64917c24, type: 3}
 --- !u!50 &4584545070824435408
 Rigidbody2D:
   serializedVersion: 5

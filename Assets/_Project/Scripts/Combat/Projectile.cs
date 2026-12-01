@@ -8,6 +8,9 @@ public class Projectile : MonoBehaviour
     [SerializeField] private int damage = 1;
     [SerializeField] private float hitDistance = 0.15f;
 
+    [Header("Efectos Visuales")]
+    [SerializeField] private GameObject hitEffectPrefab;
+
     private Rigidbody2D rb;
     private Transform target;
     private int totalDamage;
@@ -50,9 +53,23 @@ public class Projectile : MonoBehaviour
 
     private void HitTarget()
     {
-        if (target != null && target.TryGetComponent(out EnemyHealth enemyHealth))
+        if (target != null)
         {
-            enemyHealth.TakeDamage(totalDamage);
+            if (hitEffectPrefab != null)
+            {
+                Vector3 effectPos = new Vector3(target.position.x, target.position.y, 0f);
+                GameObject effectInstance = Instantiate(hitEffectPrefab, effectPos, Quaternion.identity);
+
+                if (effectInstance.TryGetComponent(out TimedEffect timedEffect))
+                {
+                    timedEffect.SetFollowTarget(target);
+                }
+            }
+
+            if (target.TryGetComponent(out EnemyHealth enemyHealth))
+            {
+                enemyHealth.TakeDamage(totalDamage);
+            }
         }
 
         Destroy(gameObject);
