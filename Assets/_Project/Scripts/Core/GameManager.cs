@@ -9,6 +9,7 @@ public class GameManager : MonoBehaviour
 
     public enum GameState
     {
+        Intro,
         Playing,
         Paused,
         Victory,
@@ -95,6 +96,32 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public GameState CurrentState => currentState;
+    public bool IsPaused => currentState == GameState.Paused;
+    public bool IsGameOver => currentState != GameState.Playing;
+
+    public void BeginIntro()
+    {
+        if (currentState == GameState.Victory || currentState == GameState.Defeat)
+        {
+            return;
+        }
+
+        currentState = GameState.Intro;
+        Time.timeScale = 0f;
+    }
+
+    public void EndIntro()
+    {
+        if (currentState != GameState.Intro)
+        {
+            return;
+        }
+
+        currentState = GameState.Playing;
+        Time.timeScale = 1f;
+    }
+
     public void TogglePause()
     {
         if (currentState == GameState.Playing)
@@ -176,10 +203,6 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
         SceneManager.LoadScene(mainMenuSceneName);
     }
-
-    public GameState CurrentState => currentState;
-    public bool IsPaused => currentState == GameState.Paused;
-    public bool IsGameOver => currentState != GameState.Playing;
 
     private void SubscribeToEvents()
     {

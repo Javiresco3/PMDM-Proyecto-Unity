@@ -105,7 +105,7 @@ Defender el monolito arcano situado al final del sendero evitando que las tropas
 
 ### Aprendizaje de controles
 
-En el Nivel 1 se introduce un panel interactivo visible a la derecha con las teclas `Q-W-E-R` grabadas en cada icono rúnico. El jugador aprende de forma pasiva pulsando las teclas indicadas mientras observa cómo aumenta su maná disponible antes de que la primera oleada alcance el sendero.
+Al iniciar cada nivel se despliega un panel introductorio modal (`Panel_LevelIntro` / `LevelIntroUI`) que pausa el inicio de la primera oleada hasta que el jugador pulsa `¡Defender!`, contextualizando la historia del nivel y resumiendo los controles clave. Durante la partida, tanto la Forja de Runas (`Forja Rúnica (Pulsa Q-W-E-R)`) como la barra de invocación (`Invocar esbirros (Clic en hierba)`) incluyen etiquetas guía permanentes para reforzar el aprendizaje pasivo sin interrumpir el ritmo.
 
 ## 7. Niveles
 
@@ -152,7 +152,7 @@ En el Nivel 1 se introduce un panel interactivo visible a la derecha con las tec
 
 ### Diagrama de flujo
 
-`Menú Principal (MainMenu)` $\rightarrow$ `Inicio de Nivel (Cuenta atrás 4s)` $\rightarrow$ `Oleada en curso (Combate, Forja de Runas e Invocación)` $\leftrightarrow$ `Menú de Pausa (Escape / P)` $\rightarrow$ `Descanso entre oleadas (4s)` $\rightarrow$ `Fin de partida (Panel Victoria o Panel Derrota)` $\rightarrow$ `Reinicio de nivel o vuelta a MainMenu`
+`Menú Principal (MainMenu)` $\rightarrow$ `Introducción de Nivel (Panel_LevelIntro)` $\rightarrow$ `Oleada en curso (Combate, Forja de Runas e Invocación)` $\leftrightarrow$ `Menú de Pausa (Escape / P)` $\rightarrow$ `Descanso entre oleadas (4s)` $\rightarrow$ `Fin de partida (Panel Victoria o Panel Derrota con texto narrativo)` $\rightarrow$ `Reinicio de nivel o vuelta a MainMenu`
 
 ### HUD
 
@@ -171,6 +171,7 @@ La interfaz de partida (`MainCanvas`, escalada a `1920x1080` mediante *Scale Wit
 * **Panel de Victoria (`Panel_Victory`):** Pantalla modal oscura superpuesta al completar todas las oleadas; detiene la simulación (`Time.timeScale = 0`) y ofrece los botones `Volver a jugar` y `Menú Principal`.
 * **Panel de Derrota (`Panel_Defeat`):** Pantalla modal que se activa cuando la salud del Monolito llega a cero, bloqueando la interacción con el tablero y permitiendo reiniciar la partida o regresar al `Menú Principal`.
 * **Panel Inferior Izquierdo (`Panel_TowerInspector`):** Panel contextual (`TowerActionUI`) que se despliega al hacer clic sobre una torre ya construida, mostrando su nivel, estadísticas actuales, botón de mejora (reactivo al saldo disponible) y botón de venta con reembolso.
+* **Panel de Introducción de Nivel (`Panel_LevelIntro` / `LevelIntroUI`):** Ventana modal que aparece al cargar cada escena deteniendo la simulación (`Time.timeScale = 0`) hasta que el jugador pulsa `¡Defender!`; presenta el contexto narrativo del nivel y un resumen de las mecánicas disponibles.
 
 ## 10. Dirección de arte
 
@@ -287,6 +288,7 @@ Cámara ortográfica fija encuadrando la totalidad del sendero, las casillas con
 | `EnemyHitFlash.cs` | Parpadeo reactivo del sprite enemigo al recibir daño mediante corrutina con `WaitForSeconds` cacheado. |
 | `FloatingText.cs` | Animación ascendente y desvanecimiento progresivo de textos informativos en espacio de mundo (*World Space*). |
 | `GameFeelManager.cs` | Orquestador desacoplado de partículas de invocación y textos flotantes suscrito a eventos de construcción, mejora y runas. |
+| `LevelIntroUI.cs` | Controlador del panel modal de introducción por nivel con pausa inicial, textos narrativos configurables por escena y resumen de controles. |
 
 ### Modificaciones y adaptaciones
 
@@ -475,6 +477,16 @@ Ningún error bloqueante conocido en la versión actual.
   * Actualización de las secciones 12, 14 y 16 de `Docs/GDD.md`.
 * **Problemas surgidos:** Oclusión bidireccional entre torres y enemigos (Y-Sorting):** Al usar una capa fija superior para las torres, los enemigos que pasaban por debajo quedaban ocultos tras la base de la torre. Se solucionó configurando `Transparency Sort Mode: Custom Axis (0, 1, 0)` en el asset `Renderer2D` de URP e igualando el `Order in Layer` (`2`) en la capa `Gameplay` para torres, enemigos y el Monolito.
 * **Decisiones de diseño:** Se completan todos los sistemas transversales de *game feel* en la escena y prefabs del Nivel 1 antes de duplicar la estructura base hacia los Niveles 2 y 3, evitando duplicar configuración manual en múltiples escenas.
+
+### 2026-12-04
+
+* **Qué se ha hecho:**
+  * Ajuste del encuadre de `Main Camera` (`Orthographic Size` y desplazamiento vertical en Y) y ampliación de márgenes de terreno para evitar que `Panel_BottomHUD` cubra los tramos inferiores del sendero sin alterar las coordenadas del tablero ni la interfaz.
+  * Incorporación de etiquetas descriptivas en `Panel_RuneForge` y `Panel_BottomHUD` para clarificar los controles de teclado y ratón durante el combate.
+  * Ampliación de `GameManager.cs` con el estado `GameState.Intro` (`BeginIntro` / `EndIntro`) e implementación de `LevelIntroUI.cs` y `Panel_LevelIntro` en `MainCanvas` para mostrar la historia y mecánicas al inicio de cada nivel.
+  * Incorporación de textos narrativos de desenlace en `Panel_Victory` y `Panel_Defeat` y actualización del Prefab `MainCanvas`.
+* **Problemas surgidos:** Los tramos inferiores del camino quedaban parcialmente tapados por la barra inferior de selección de torres; se resolvió alejando ligeramente el zoom ortográfico de la cámara y desplazando su eje Y sin necesidad de modificar el mapa ni los waypoints.
+* **Decisiones de diseño:** Se unifica la introducción narrativa y la guía rápida de controles en un único panel modal previo a la primera oleada configurable por escena, evitando tutoriales intrusivos paso a paso.
 
 ### AAAA-MM-DD
 

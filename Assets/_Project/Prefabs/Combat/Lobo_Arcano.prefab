@@ -42,9 +42,9 @@ GameObject:
   - component: {fileID: 5846844116741668845}
   - component: {fileID: 9017027226275437640}
   - component: {fileID: 15193203245857439}
-  - component: {fileID: 569486124926921306}
+  - component: {fileID: -6225528766938647876}
   m_Layer: 8
-  m_Name: Tower_Basic
+  m_Name: Lobo_Arcano
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115,7 +115,7 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1562974697901453862, guid: 4a4c49cfd3e779b4185ff1b471ae5dba, type: 3}
+  m_Sprite: {fileID: 7098998911142747818, guid: 214466b1076b9144095b26ef4d81476b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -138,23 +138,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7179f3ab93b7e1343af452b625c1b3a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tower
-  towerDisplayName: "Esbirro B\xE1sico"
-  baseCost: 50
+  towerDisplayName: Esbirro Cazador
+  baseCost: 80
   sellRefundRatio: 0.7
-  attackRange: 2.6
-  fireRate: 1
-  projectilePrefab: {fileID: 3411295740005125646, guid: 33e03b69192ad2040a2f855b3161c7c6, type: 3}
+  attackRange: 3.3
+  fireRate: 2
+  projectilePrefab: {fileID: 3411295740005125646, guid: 9482856715e4eb643a15271bf63f96f1, type: 3}
   firePoint: {fileID: 2122477972967646091}
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
   maxLevel: 3
-  upgradeBaseCost: 40
+  upgradeBaseCost: 60
   upgradeCostMultiplier: 1.5
-  rangeBonusPerLevel: 0.35
-  fireRateBonusPerLevel: 0.25
+  rangeBonusPerLevel: 0.45
+  fireRateBonusPerLevel: 0.4
   damageBonusPerLevel: 1
---- !u!58 &569486124926921306
+--- !u!58 &-6225528766938647876
 CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
